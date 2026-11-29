@@ -13319,7 +13319,7 @@ window.__GEM={G,price,owned,award,PRICE,FREE,get runG(){return runG}};
 
 // ===== nv89: MODE LATIHAN TERKUNCI (kombinasi ketukan + kode rahasia) =====
 {
-const HASH='2a28b40919e70d13dbab59b889c5630e98e18d6d975a600544320395183f4f5b';
+const HASH='87ab1262da54f28a946a19789bf4c11950a76986e5490f66706c8c98dd2ace1b';
 const sha=s=>{const K=[];for(let i=2,n=0;n<64;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j===0){p=0;break}if(p){K[n++]=(Math.pow(i,1/3)%1*4294967296)|0}}
  let H=[];for(let i=2,n=0;n<8;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j===0){p=0;break}if(p){H[n++]=(Math.pow(i,.5)%1*4294967296)|0}}
  const b=[];for(let i=0;i<s.length;i++)b.push(s.charCodeAt(i)&255);const L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>=4?0:(L>>>(i*8))&255);
@@ -13342,9 +13342,19 @@ const tryCode=()=>{const now=Date.now();if(now<lockUntil){$('trM').textContent='
  else{bad++;$('trIn').value='';$('trM').textContent='Kode salah.';if(bad>=5){lockUntil=now+60000;bad=0;$('trM').textContent='Terlalu banyak percobaan. Tunggu 60 detik.'}}};
 $('trOk').onclick=tryCode;$('trNo').onclick=close;$('trIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')tryCode()});
 for(const ev of['pointerdown','touchstart','mousedown','keydown','keyup'])bx.addEventListener(ev,e=>e.stopPropagation());
-// kombinasi: ketuk lencana versi 7x cepat
-const trg=$('verBadge');
-if(trg){trg.style.pointerEvents='auto';trg.addEventListener('click',()=>{if(unlocked)return;const n=performance.now();taps=taps.filter(t=>n-t<5000);taps.push(n);if(taps.length>=7){taps=[];bx.classList.add('on');setTimeout(()=>$('trIn').focus(),50)}})}
+// kombinasi: ketuk judul game di lobi 7x cepat
+const tcss=document.createElement('style');tcss.textContent='#bigTitle{position:absolute;left:3%;max-width:42vw;top:50%;transform:translateY(-50%) rotate(-3deg);grid-column:auto!important;grid-row:auto!important;z-index:1;text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:default;animation:btf 4s ease-in-out infinite}'
++'@keyframes btf{0%,100%{transform:translateY(-50%) rotate(-3deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(-3deg)}}'
++'#bigTitle .b1{font-size:clamp(26px,6vw,46px);filter:drop-shadow(0 0 14px #ffb020)}#bigTitle .b2,#bigTitle .b3{font-weight:900;text-transform:uppercase;line-height:.92;font-family:Impact,"Arial Black",system-ui,sans-serif;-webkit-text-stroke:2px rgba(20,8,30,.9);paint-order:stroke fill;background-clip:text;-webkit-background-clip:text;color:transparent}'
++'#bigTitle .b2{font-size:clamp(26px,6.2vw,62px);letter-spacing:2px;background-image:linear-gradient(180deg,#fff1a8,#ffb020 55%,#ff6a2a);filter:drop-shadow(0 4px 0 #5a1c08) drop-shadow(0 0 18px rgba(255,150,50,.6))}'
++'#bigTitle .b3{font-size:clamp(32px,7.6vw,76px);letter-spacing:3px;background-image:linear-gradient(180deg,#f0c8ff,#b070ff 55%,#6a3aff);filter:drop-shadow(0 4px 0 #240a5a) drop-shadow(0 0 20px rgba(150,100,255,.65))}'
++'#bigTitle .b4{margin-top:8px;font:700 clamp(8px,1.3vw,12px) system-ui,sans-serif;letter-spacing:1.5px;color:#ffe9b8;opacity:.9;text-shadow:0 2px 6px #000}#title .gt,#title .sub{display:none!important}'
++'@media (max-width:640px) and (orientation:portrait){#bigTitle{position:static;transform:rotate(-2deg);animation:none;text-align:center;margin:6px auto}}';
+document.head.appendChild(tcss);
+const bigT=document.createElement('div');bigT.id='bigTitle';bigT.innerHTML='<div class="b1">⚔️</div><div class="b2">Stickman</div><div class="b3">Legend</div><div class="b4">ROGUELIKE 100 GELOMBANG · BOSS · EVOLUSI</div>';
+{const T=document.getElementById('title');T.insertBefore(bigT,T.firstChild)}
+const trg=bigT;
+if(trg){trg.addEventListener('click',()=>{if(unlocked)return;const n=performance.now();taps=taps.filter(t=>n-t<5000);taps.push(n);if(taps.length>=7){taps=[];bx.classList.add('on');setTimeout(()=>$('trIn').focus(),50)}})}
 // pengaman: tombol latihan tak berfungsi bila terkunci
 {const _o=$('btnTrain').onclick;$('btnTrain').onclick=function(){if(!unlocked)return;return _o.apply(this,arguments)}}
 }
