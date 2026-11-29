@@ -13171,62 +13171,76 @@ function drawIntro(){const I=EIN,t=I.t,o=I.o,e=I.e,f=cv.width/VW;const c=ctx;c.s
  c.restore()}
 }
 
-// ===== nv87: TUTORIAL PEMAIN BARU (interaktif, bisa dilewati, bisa diulang dari lobi) =====
+// ===== nv87: MODE TUTORIAL KHUSUS (arena latihan terarah, seperti game lain) =====
 {
 const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-const LSK='stickman_tut';
+const LSK='stickman_tut',LSR='stickman_tutrw';
 const done=()=>{try{return localStorage.getItem(LSK)==='1'}catch(e){return false}};
 const mark=()=>{try{localStorage.setItem(LSK,'1')}catch(e){}};
+const REWARD=100;
 const st=document.createElement('style');
-st.textContent='#tut{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:99990;pointer-events:none;width:min(440px,92vw);font-family:system-ui,sans-serif;display:none}'
+st.textContent='#tut{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:99990;pointer-events:none;width:min(460px,92vw);font-family:system-ui,sans-serif;display:none}'
 +'#tut.on{display:block}#tut .tc{pointer-events:auto;background:linear-gradient(180deg,rgba(24,18,44,.95),rgba(12,10,26,.95));border:2px solid #ffd24d;border-radius:12px;padding:8px 12px 9px;box-shadow:0 0 22px rgba(255,210,77,.35);color:#fff}'
-+'#tut .tt{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#ffd24d;display:flex;justify-content:space-between;align-items:center}#tut .dots{display:flex;gap:4px}#tut .dots i{width:7px;height:7px;border-radius:50%;background:#4a4464}#tut .dots i.d{background:#7dff9a}#tut .dots i.c{background:#ffd24d;box-shadow:0 0 6px #ffd24d}'
++'#tut .tt{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#ffd24d;display:flex;justify-content:space-between;align-items:center;gap:8px}#tut .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}#tut .dots i{width:6px;height:6px;border-radius:50%;background:#4a4464}#tut .dots i.d{background:#7dff9a}#tut .dots i.c{background:#ffd24d;box-shadow:0 0 6px #ffd24d}'
 +'#tut .tx{font-size:14px;line-height:1.35;margin:5px 0 6px}#tut .tx b{color:#ffd24d}#tut .tb{display:flex;gap:8px;justify-content:flex-end}#tut button{pointer-events:auto;font-size:12px;padding:5px 12px;border-radius:8px;border:1px solid #6a5a9a;background:#2a2050;color:#fff;cursor:pointer;width:auto;min-width:0;max-width:none;margin:0}#tut button.p{background:#ffd24d;color:#201800;border-color:#ffd24d;font-weight:800}'
-+'#tut .ok{color:#7dff9a;font-weight:800}.tutHi{animation:tutP 1s infinite!important;outline:3px solid #ffd24d!important;outline-offset:3px;z-index:99980!important}@keyframes tutP{0%,100%{box-shadow:0 0 0 0 rgba(255,210,77,.9),0 0 18px #ffd24d}50%{box-shadow:0 0 0 12px rgba(255,210,77,0),0 0 30px #ffd24d}}'
++'#tut .ok{color:#7dff9a;font-weight:800}#tut .bad{color:#ff8a8a;font-weight:800}.tutHi{animation:tutP 1s infinite!important;outline:3px solid #ffd24d!important;outline-offset:3px;z-index:99980!important}@keyframes tutP{0%,100%{box-shadow:0 0 0 0 rgba(255,210,77,.9),0 0 18px #ffd24d}50%{box-shadow:0 0 0 12px rgba(255,210,77,0),0 0 30px #ffd24d}}'
 +'@media (max-height:420px){#tut{top:46px}#tut .tx{font-size:12.5px;margin:3px 0 4px}#tut .tc{padding:6px 10px}}';
 document.head.appendChild(st);
-const el=document.createElement('div');el.id='tut';el.innerHTML='<div class="tc"><div class="tt"><span id="tutT"></span><span class="dots" id="tutD"></span></div><div class="tx" id="tutX"></div><div class="tb"><button id="tutSkip">Lewati tutorial</button><button id="tutNext" class="p">Lanjut ▶</button></div></div>';document.body.appendChild(el);
+const el=document.createElement('div');el.id='tut';el.innerHTML='<div class="tc"><div class="tt"><span id="tutT"></span><span class="dots" id="tutD"></span></div><div class="tx" id="tutX"></div><div class="tb"><button id="tutSkip">Keluar tutorial</button><button id="tutNext" class="p">Lanjut ▶</button></div></div>';document.body.appendChild(el);
 const $t=id=>document.getElementById(id);
 const vis=id=>{const b=$t(id);return b&&!b.classList.contains('hide')&&b.offsetParent!==null};
-let TUT=null,Q=false,hi=null;
+let TUT=null,hi=null,zone=null,bc=null;
 const mv=touch?'<b>geser jari</b> di layar (joystik muncul di mana pun kamu menyentuh)':'tekan <b>W A S D</b> atau tombol <b>panah</b>';
+const near=(r,a)=>{const an=a!==undefined?a:Math.random()*6.283;return[Math.max(60,Math.min(W-60,P.x+Math.cos(an)*r)),Math.max(90,Math.min(H-60,P.y+Math.sin(an)*r))]};
+const dummies=(n,hp,r)=>{for(let i=0;i<n;i++){const[x,y]=near(r||170,i/n*6.283+.4);spawnEnemy(x,y,null,'grunt');const e=enemies[enemies.length-1];if(!e)continue;e.hp=e.max=hp;e.spd=0;e.dmg=0;e.cd=1e9;e.gold=0;e.dum=1;e.r=16;e.tut=1}};
+const alive=()=>enemies.filter(e=>e.tut&&e.hp>0).length;
 const STEPS=[
- {t:'BERGERAK',x:()=>'Pertama, mari bergerak: '+mv+'. Jelajahi map — kamera akan mengikutimu.',init:s=>{s.x0=P.x;s.y0=P.y},ok:s=>Math.hypot(P.x-s.x0,P.y-s.y0)>160},
- {t:'SERANGAN OTOMATIS',x:()=>'Karaktermu <b>menyerang sendiri</b> ke musuh terdekat — kamu cukup fokus mengatur posisi. Kalahkan <b>3 musuh</b>.',init:s=>{s.k0=stats.kills},ok:s=>stats.kills-s.k0>=3},
- {t:'DASH',x:()=>'Gunakan <b>💨 DASH</b> ('+(touch?'tombol kiri-bawah':'Shift / K')+') untuk meluncur dan <b>kebal sesaat</b>. Dash juga menghapus efek bakar/racun/lambat.',tgt:'dashBtn',ok:()=>P.dashCd>1},
- {t:'SKILL AKTIF',x:()=>'Tiap senjata punya <b>skill aktif ✨</b> ('+(touch?'tombol ✨ kanan-bawah':'Q / Z, skill kedua X / C')+'). Cooldown-nya singkat, pakai sesering mungkin!',tgt:'skillBtn',skip:()=>!vis('skillBtn'),ok:()=>P.skCd>0||P.sk2Cd>0},
- {t:'ULTIMATE',x:()=>'<b>ULT</b> ('+(touch?'tombol bulat besar di kanan':'Spasi / E')+') adalah serangan pamungkas dengan cutscene. Cooldown lama, simpan untuk saat genting atau boss. Senjata biasa belum punya ULT — dapatkan senjata Epic ke atas!',tgt:'ult',skip:()=>!vis('ult'),info:1,i2:()=>P.ultCd>5&&P.ultCd<9999&&(window.__ultUsed=1)&&false},
- {t:'ORB & EMAS',x:()=>'Musuh menjatuhkan <b>orb</b>: 💚 hijau = pulihkan HP, 🔴 merah = <b>amarah</b> (damage naik). Dekati untuk mengambilnya — emas & item otomatis tertarik.',info:1},
+ {t:'BERGERAK',x:()=>'Selamat datang di arena latihan! Pertama, '+mv+' menuju <b>lingkaran emas</b>.',init:s=>{const[x,y]=near(300,0);bc={x,y,r:48}},ok:()=>bc&&Math.hypot(P.x-bc.x,P.y-bc.y)<bc.r,fin:()=>{bc=null}},
+ {t:'SERANGAN OTOMATIS',x:()=>'Karaktermu <b>menyerang sendiri</b> musuh terdekat — kamu cukup mengatur posisi. Dekati dan hancurkan <b>3 boneka latihan</b>.',init:s=>{dummies(3,90,150)},ok:()=>alive()===0},
+ {t:'DASH',x:()=>'Tekan <b>💨 DASH</b> ('+(touch?'tombol kiri-bawah':'Shift / K')+') untuk meluncur dan <b>kebal sesaat</b>. Pakai untuk kabur dari serangan!',tgt:'dashBtn',init:()=>{P.dashCd=0},ok:()=>P.dashCd>1},
+ {t:'SKILL AKTIF',x:()=>'Tiap senjata punya <b>skill aktif ✨</b> ('+(touch?'tombol ✨ kanan-bawah':'Q / Z, skill kedua X / C')+'). Gunakan pada kerumunan boneka ini!',tgt:'skillBtn',init:s=>{P.skCd=0;P.sk2Cd=0;dummies(4,400,130)},skip:()=>!vis('skillBtn'),ok:()=>P.skCd>0||P.sk2Cd>0},
+ {t:'ULTIMATE',x:()=>'<b>ULT</b> ('+(touch?'tombol bulat besar di kanan':'Spasi / E')+') adalah serangan pamungkas dengan cutscene. Cooldown lama — simpan untuk boss atau saat terdesak. Coba sekarang!',tgt:'ult',init:s=>{P.ultCd=0;dummies(5,1500,150)},skip:()=>!vis('ult'),ok:()=>P.ultCd>3},
+ {t:'MENGHINDAR',x:s=>s.msg||'Boss memakai <b>lingkaran merah</b> sebagai peringatan serangan area. Saat lingkaran muncul, <b>keluar dari lingkaran</b> sebelum meledak! (di sini tanpa damage)',init:s=>{s.tries=0;s.wait=1.2},tick:(s,dt)=>{if(s.good)return;if(zone){zone.t-=dt;if(zone.t<=0){const hit=Math.hypot(P.x-zone.x,P.y-zone.y)<zone.r;try{burst(zone.x,zone.y,'#ff3b5c',26,220,.6);shake=.35;sfx('boom')}catch(e){}zone=null;if(!hit){s.good=1;s.msg='<span class="ok">✔ Bagus! Kamu berhasil menghindar.</span>'}else{s.tries++;s.msg='<span class="bad">Kena! Coba lagi — kali ini lari menjauh.</span>';s.wait=1.2;if(s.tries>=3){s.good=1;s.msg='Tidak apa-apa, di game nyata kamu akan terbiasa. Lanjut!'}}render()}}else{s.wait-=dt;if(s.wait<=0)zone={x:P.x,y:P.y,r:110,t:2.4,T:2.4}}},ok:s=>!!s.good,fin:()=>{zone=null}},
+ {t:'ORB & EMAS',x:()=>'Musuh menjatuhkan <b>orb</b> dan emas: 💚 hijau memulihkan HP, 🔴 merah memberi <b>amarah</b> (damage naik). Dekati untuk mengambil — banyak item tertarik otomatis.',info:1},
  {t:'MINIMAP',x:()=>'Lihat <b>minimap di kiri atas</b>: titik putih = kamu, merah = musuh, oranye = mini boss, <b>lingkaran kuning = Altar Evolusi</b>. Map luas, jadi pantau posisi musuh!',info:1},
- {t:'UPGRADE',x:s=>s.seen?'Pilih <b>satu upgrade</b> yang cocok dengan gaya mainmu. Upgrade muncul tiap beberapa gelombang — kombinasikan agar makin kuat.':'Habiskan musuh di gelombang ini. Setelah selesai kamu akan <b>memilih upgrade</b> — terus bertarung!',ok:s=>{if(state==='upg')s.seen=1;return s.seen&&state==='play'},ev:1},
- {t:'BOSS & MINI BOSS',x:()=>'<b>Mini boss</b> muncul tiap 5 gelombang, <b>boss</b> tiap 10 gelombang. Jangan diam saat ada <b>lingkaran merah</b> — itu serangan area! Sebelum boss ada <b>toko</b> untuk belanja relik, ramuan, dan pasukan.',info:1},
- {t:'EVOLUSI SENJATA',x:()=>'Senjata tertentu bisa <b>berevolusi</b>: berdiri di <b>Altar Evolusi</b> (tanda kuning di minimap), pakai <b>ULT</b>, lalu kalahkan musuh evolusi yang muncul. Cek deskripsinya di menu pilih senjata.',info:1},
- {t:'SIAP BERTARUNG',x:()=>'🎉 <b>Tutorial selesai!</b> Tips: kuil abadi memberi upgrade permanen, Mode Latihan untuk mencoba senjata. Selamat bermain, Legenda!',info:1,last:1}];
+ {t:'PERTARUNGAN NYATA',x:()=>'Sekarang musuh sungguhan! Gabungkan semuanya: <b>bergerak, dash, skill, ULT</b>. Kalahkan <b>5 musuh</b> — HP-mu dijaga agar tidak mati di tutorial.',init:s=>{for(let i=0;i<5;i++){const[x,y]=near(230,i/5*6.283);spawnEnemy(x,y,null,'grunt');const e=enemies[enemies.length-1];if(e)e.tut=1}P.skCd=0;P.ultCd=Math.min(P.ultCd,0)},ok:()=>alive()===0},
+ {t:'UPGRADE & WAVE',x:()=>'Di game nyata, musuh datang berurutan dalam <b>gelombang (wave)</b>. Selesai tiap beberapa wave kamu memilih <b>satu upgrade</b> — kombinasikan agar makin kuat!',info:1},
+ {t:'BOSS & MINI BOSS',x:()=>'<b>Mini boss</b> muncul tiap 5 wave, <b>boss</b> tiap 10 wave. Setelah dikalahkan mereka memberi <b>🔷 Gem</b>. Sebelum boss ada <b>toko</b> untuk belanja relik, ramuan, dan pasukan.',info:1},
+ {t:'GEM & TOKO SENJATA',x:()=>'<b>🔷 Gem</b> dipakai membeli senjata di <b>🛒 Toko Senjata</b> (menu utama). Musuh <b>berwarna biru</b> menjatuhkan gem, dan sesekali boss berubah jadi <b>Boss Permata</b> dengan hadiah besar!',info:1},
+ {t:'EVOLUSI SENJATA',x:()=>'Senjata tertentu bisa <b>berevolusi</b>: berdiri di <b>Altar Evolusi</b> (tanda kuning di minimap), pakai <b>ULT</b>, lalu kalahkan musuh evolusi. Lihat deskripsi senjata di menu pilih senjata.',info:1},
+ {t:'TUTORIAL SELESAI',x:()=>'🎉 <b>Selamat, kamu siap!</b> Hadiah tutorial: <b>+'+REWARD+' 🔷 Gem</b> (sekali saja). Tips: Kuil Abadi memberi upgrade permanen. Selamat bermain, Legenda!',info:1,last:1}];
 const setHi=id=>{if(hi){hi.classList.remove('tutHi');hi=null}if(id){const b=$t(id);if(b&&vis(id)){b.classList.add('tutHi');hi=b}}};
-const render=()=>{if(!TUT)return;const s=STEPS[TUT.i],d=$t('tutD');d.innerHTML=STEPS.map((_,k)=>'<i class="'+(k<TUT.i?'d':k===TUT.i?'c':'')+'"></i>').join('');$t('tutT').textContent='🎓 TUTORIAL '+(TUT.i+1)+'/'+STEPS.length+' · '+s.t;const nb=$t('tutNext');const info=s.info||false;nb.style.display=info?'':'none';nb.textContent=s.last?'Mulai ▶':'Lanjut ▶';$t('tutSkip').style.display=s.last?'none':'';$t('tutX').innerHTML=s.x(TUT.s)+(s.done?'':'');setHi(s.tgt)};
-const go=i=>{if(!TUT)return;TUT.i=i;TUT.okd=0;if(i>=STEPS.length){end(true);return}const s=STEPS[i];if(s.skip&&s.skip(TUT.s)){go(i+1);return}TUT.s={};TUT.ts=0;if(s.init)s.init(TUT.s);render();try{sfx('win')}catch(e){}};
-const end=ok=>{mark();TUT=null;setHi(null);el.classList.remove('on')};
+const render=()=>{if(!TUT)return;const s=STEPS[TUT.i],d=$t('tutD');d.innerHTML=STEPS.map((_,k)=>'<i class="'+(k<TUT.i?'d':k===TUT.i?'c':'')+'"></i>').join('');$t('tutT').textContent='🎓 '+(TUT.i+1)+'/'+STEPS.length+' · '+s.t;const nb=$t('tutNext');nb.style.display=s.info?'':'none';nb.textContent=s.last?'Ke Lobi ▶':'Lanjut ▶';$t('tutSkip').style.display=s.last?'none':'';$t('tutX').innerHTML=s.x(TUT.s);setHi(s.tgt)};
+const go=i=>{if(!TUT)return;const pv=STEPS[TUT.i];if(pv&&pv.fin)pv.fin(TUT.s);TUT.i=i;TUT.okd=0;TUT.adv=0;if(i>=STEPS.length){finish();return}const s=STEPS[i];if(s.skip&&s.skip()){go(i+1);return}TUT.s={};TUT.ts=0;for(const e of enemies)if(e.tut&&e.dum)e.hp=0;if(s.init)s.init(TUT.s);render();try{sfx('win')}catch(e){}};
+const cleanup=()=>{TUT=null;zone=null;bc=null;setHi(null);el.classList.remove('on');window.__GEMFREE=false};
+const finish=()=>{mark();try{if(!localStorage.getItem(LSR)&&window.__GEM){localStorage.setItem(LSR,'1');__GEM.G.g+=REWARD;localStorage.setItem('gem40',JSON.stringify(__GEM.G))}}catch(e){}cleanup();try{showTitle()}catch(e){}};
+const quit=()=>{mark();cleanup();try{showTitle()}catch(e){}};
 const bind=(id,fn)=>{const b=$t(id);let lk=0;const f=e=>{if(e){e.stopPropagation();if(e.cancelable)e.preventDefault()}const n=performance.now();if(n-lk<350)return;lk=n;fn()};for(const ev of['pointerup','touchend','click'])b.addEventListener(ev,f,{passive:false});for(const ev of['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true})};
-bind('tutNext',()=>{if(!TUT)return;if(STEPS[TUT.i].last)end(true);else go(TUT.i+1)});
-bind('tutSkip',()=>end(false));
+bind('tutNext',()=>{if(!TUT)return;if(STEPS[TUT.i].last)finish();else go(TUT.i+1)});
+bind('tutSkip',()=>quit());
 for(const ev of['pointerdown','touchstart','mousedown','pointerup','touchend'])el.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
-const begin=()=>{TUT={i:0,s:{},ts:0,adv:0};el.classList.add('on');go(0)};
-{const _s=start;start=function(){const r=_s.apply(this,arguments);try{if(TUT)end(false);if(!TR.on&&(Q||!done())&&state==='play'){Q=false;begin()}else if(!TR.on&&(Q||!done())){Q=false;setTimeout(()=>{if(!TUT&&P&&(state==='play'||state==='upg'))begin()},50)}}catch(e){window.__TUTE=String(e)}return r}}
-{const _st=showTitle;showTitle=function(){if(TUT)end(false);return _st.apply(this,arguments)}}
-{const _u=update;update=function(dt){_u.call(this,dt);if(!TUT||!P)return;const s=STEPS[TUT.i];if(!s)return;
- if(s.info&&!s.last){TUT.ts+=dt;const L=Math.max(0,Math.ceil(11-TUT.ts));const nb=$t('tutNext');const tx='Lanjut ▶ ('+L+')';if(nb.textContent!==tx)nb.textContent=tx;if(TUT.ts>=11){go(TUT.i+1);return}}
- if(s.i2&&s.i2(TUT.s)){go(TUT.i+1);return}
- if(P.hp<P.max*.5)P.hp=Math.min(P.max,P.max*.5);
- if(s.ok&&TUT.i<STEPS.length){TUT.ts+=dt;if(TUT.ts>30&&!TUT.okd&&s.t!=='BERGERAK'&&s.t!=='SERANGAN OTOMATIS'&&s.t!=='UPGRADE'){go(TUT.i+1);return}if(TUT.okd||s.ok(TUT.s)){TUT.okd=1;const nb=$t('tutX');nb.innerHTML='<span class="ok">✔ Bagus!</span>';TUT.adv=(TUT.adv||0)+dt;if(TUT.adv>.9){TUT.adv=0;go(TUT.i+1)}else return}}
- if(s.ev&&state==='upg'){render()}
- else if(s.ok&&TUT.ts%1<dt)render()}}
-// tombol di lobi
-{const b=document.createElement('button');b.id='btnTut';b.textContent='🎓 Tutorial';b.style.borderColor='#7dff9a';const h=$t('btnHow');h.parentNode.insertBefore(b,h);b.onclick=()=>{Q=true;$t('btnPlay').onclick()}}
-// sorotan tombol Tutorial untuk pemain baru
-if(!done()){const b=$t('btnTut');b.classList.add('tutHi')}
-window.__TUT={steps:STEPS,begin,get cur(){return TUT},done};
+let QT=false;
+const startTut=()=>{QT=true;window.__GEMFREE=true;for(const e of document.querySelectorAll('.ov'))e.classList.add('hide');try{TR.on=false}catch(e){}start('warrior','excal')};
+{const _s=start;start=function(){const r=_s.apply(this,arguments);if(QT){QT=false;try{enemies=[];eshots=[];shots=[];boss=null;spawnLeft=0;tw=null;floor=1;P.hp=P.max;TUT={i:0,s:{},ts:0,okd:0,adv:0};el.classList.add('on');go(0);try{flash('🎓 MODE TUTORIAL')}catch(e){}}catch(e){window.__TUTE=String(e)}}return r}}
+{const _st=showTitle;showTitle=function(){if(TUT){cleanup()}return _st.apply(this,arguments)}}
+{const _lc=levelClear;levelClear=function(){if(TUT)return;return _lc.apply(this,arguments)}}
+{const _u=update;update=function(dt){if(TUT&&P&&state==='play'){spawnLeft=0;tw=null;boss=null;if(P.hp<P.max*.4)P.hp=Math.min(P.max,P.max*.4)}
+ _u.call(this,dt);if(!TUT||!P)return;const s=STEPS[TUT.i];if(!s)return;
+ if(s.info&&!s.last){TUT.ts+=dt;const L=Math.max(0,Math.ceil(14-TUT.ts)),nb=$t('tutNext'),tx='Lanjut ▶ ('+L+')';if(nb.textContent!==tx)nb.textContent=tx;if(TUT.ts>=14){go(TUT.i+1);return}}
+ if(s.tick)s.tick(TUT.s,dt);
+ if(s.ok){TUT.ts+=dt;if(TUT.ts>90&&!TUT.okd&&TUT.i>=2){go(TUT.i+1);return}
+  if(TUT.okd||s.ok(TUT.s)){if(!TUT.okd){TUT.okd=1;if(!s.keep){const nb=$t('tutX');nb.innerHTML='<span class="ok">✔ Bagus!</span>'}}TUT.adv+=dt;if(TUT.adv>1){go(TUT.i+1);return}}
+  else if(TUT.ts%1<dt)render()}}}
+{const _d=draw;draw=function(){_d.apply(this,arguments);if(!TUT||state!=='play')return;const c=ctx,f=cv.width/VW,T=performance.now()/1000;c.save();c.setTransform(f,0,0,f,0,0);c.translate(-CAM.x,-CAM.y);
+ const mk=(x,y,r,col)=>{c.save();c.globalAlpha=.55+.3*Math.sin(T*5);c.strokeStyle=col;c.lineWidth=4;c.shadowColor=col;c.shadowBlur=14;c.beginPath();c.ellipse(x,y+10,r,r*.45,0,0,6.2832);c.stroke();c.fillStyle=col;c.globalAlpha=.15;c.fill();c.restore()};
+ if(bc){mk(bc.x,bc.y,bc.r,'#ffd24d');const sx=bc.x-CAM.x,sy=bc.y-CAM.y;if(sx<0||sx>VW||sy<0||sy>VH){const a=Math.atan2(bc.y-P.y,bc.x-P.x);c.save();c.translate(P.x+Math.cos(a)*90,P.y+Math.sin(a)*90);c.rotate(a);c.fillStyle='#ffd24d';c.beginPath();c.moveTo(14,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.fill();c.restore()}}
+ if(zone){const k=1-zone.t/zone.T;c.save();c.globalAlpha=.25+.25*k;c.fillStyle='#ff2a4a';c.beginPath();c.ellipse(zone.x,zone.y+10,zone.r,zone.r*.5,0,0,6.2832);c.fill();c.globalAlpha=.9;c.strokeStyle='#ff6a7a';c.lineWidth=3;c.stroke();c.globalAlpha=.5;c.beginPath();c.ellipse(zone.x,zone.y+10,zone.r*k,zone.r*k*.5,0,0,6.2832);c.fill();c.restore()}
+ c.restore()}}
+// tombol & pemain baru
+{const b=document.createElement('button');b.id='btnTut';b.textContent='🎓 Tutorial';b.style.borderColor='#7dff9a';const h=$t('btnHow');h.parentNode.insertBefore(b,h);b.onclick=startTut;if(!done())b.classList.add('tutHi')}
+{const _bp=$t('btnPlay').onclick;$t('btnPlay').onclick=function(){if(!done()&&!window.__tutAsked){window.__tutAsked=true;openModal('🎓 Pemain Baru?','Mau mencoba arena Tutorial singkat (±3 menit)? Ada hadiah '+REWARD+' 🔷 Gem untuk yang menyelesaikannya.',[{n:'🎓 Mulai Tutorial',d:'Dipandu langkah demi langkah di arena latihan khusus',c:'#7dff9a',f:startTut},{n:'⏭ Lewati, langsung main',d:'Kamu bisa membuka Tutorial kapan saja dari menu utama',c:'#9a9ab8',f:()=>{mark();_bp.apply(this,arguments)}}]);return}return _bp.apply(this,arguments)}}
+window.__TUT={steps:STEPS,begin:startTut,get cur(){return TUT},done};
 }
-
 // ===== nv88: GEM + TOKO SENJATA (senjata dibeli dengan Gem; senjata boss rahasia dikecualikan) =====
 {
 const LS='gem40';
@@ -13237,8 +13251,8 @@ const PRICE={Common:25,Uncommon:70,Rare:160,Epic:350,Legendary:700,Mythic:1400,G
 const RO=['Common','Uncommon','Rare','Epic','Legendary','Mythic','Godly'];
 const price=id=>{const w=WEAPONS[id];return FREE.has(id)?0:(PRICE[w.r]||500)};
 const secretW=id=>WEAPONS[id]&&WEAPONS[id].only==='boss';
-const owned=id=>!WEAPONS[id]||secretW(id)||price(id)===0||!!G.own[id];
-const isTrain=()=>{try{return TR.on}catch(e){return false}};
+const owned=id=>!WEAPONS[id]||secretW(id)||price(id)===0||!!G.own[id]||isTrain();
+const isTrain=()=>{try{return TR.on||!!(window.__TUT&&window.__TUT.cur)}catch(e){return false}};
 let runG=0;
 const gemHud=document.createElement('div');gemHud.id='gemHud';document.body.appendChild(gemHud);
 const css=document.createElement('style');css.textContent='#gemHud{position:fixed;top:46px;right:8px;z-index:60;background:rgba(8,20,48,.85);border:1.5px solid #4aa8ff;color:#bfe0ff;font:700 13px system-ui,sans-serif;padding:3px 9px;border-radius:12px;display:none;pointer-events:none;box-shadow:0 0 10px #4aa8ff66}#gemHud.on{display:block}'
@@ -13301,6 +13315,38 @@ const award=(n,x,y,why)=>{n=Math.max(1,Math.round(n));G.g+=n;runG+=n;save();upd(
 {const _ub=updBest;updBest=function(){_ub.apply(this,arguments);upd()}}
 upd();
 window.__GEM={G,price,owned,award,PRICE,FREE,get runG(){return runG}};
+}
+
+// ===== nv89: MODE LATIHAN TERKUNCI (kombinasi ketukan + kode rahasia) =====
+{
+const HASH='2a28b40919e70d13dbab59b889c5630e98e18d6d975a600544320395183f4f5b';
+const sha=s=>{const K=[];for(let i=2,n=0;n<64;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j===0){p=0;break}if(p){K[n++]=(Math.pow(i,1/3)%1*4294967296)|0}}
+ let H=[];for(let i=2,n=0;n<8;i++){let p=1;for(let j=2;j*j<=i;j++)if(i%j===0){p=0;break}if(p){H[n++]=(Math.pow(i,.5)%1*4294967296)|0}}
+ const b=[];for(let i=0;i<s.length;i++)b.push(s.charCodeAt(i)&255);const L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>=4?0:(L>>>(i*8))&255);
+ const r=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+  for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  H=[(H[0]+a)|0,(H[1]+bb)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0]}
+ return H.map(x=>('00000000'+(x>>>0).toString(16)).slice(-8)).join('')};
+const check=c=>sha('SL1:'+String(c).toUpperCase().replace(/[^A-Z0-9]/g,'')+':SL1')===HASH;
+let unlocked=false,taps=[],bad=0,lockUntil=0;
+const bt=document.getElementById('btnTrain');if(bt)bt.style.display='none';
+const css=document.createElement('style');css.textContent='#trLock{position:fixed;inset:0;z-index:100000;background:rgba(0,0,10,.82);display:none;align-items:center;justify-content:center}#trLock.on{display:flex}#trLock .bx{background:#14102a;border:2px solid #7a6aff;border-radius:14px;padding:16px 18px;width:min(340px,90vw);color:#fff;font-family:system-ui,sans-serif;text-align:center}#trLock input{width:100%;box-sizing:border-box;margin:10px 0;padding:10px;font-size:18px;letter-spacing:3px;text-align:center;border-radius:8px;border:1px solid #6a5a9a;background:#0a0818;color:#fff;text-transform:uppercase}#trLock button{margin:3px;padding:8px 16px;border-radius:8px;border:1px solid #6a5a9a;background:#2a2050;color:#fff;font-size:14px;width:auto;min-width:0}#trLock .m{min-height:18px;font-size:13px;color:#ff8a8a}';
+document.head.appendChild(css);
+const bx=document.createElement('div');bx.id='trLock';bx.innerHTML='<div class="bx"><div style="font-weight:800">🔒 Akses Terbatas</div><input id="trIn" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="••••••••••••"><div class="m" id="trM"></div><div><button id="trOk">Buka</button><button id="trNo">Batal</button></div></div>';document.body.appendChild(bx);
+const $=id=>document.getElementById(id);
+const close=()=>{bx.classList.remove('on');$('trIn').value='';$('trM').textContent=''};
+const tryCode=()=>{const now=Date.now();if(now<lockUntil){$('trM').textContent='Tunggu '+Math.ceil((lockUntil-now)/1000)+' detik…';return}
+ if(check($('trIn').value)){unlocked=true;close();if(bt)bt.style.display='';try{flash('🛠️ Mode Latihan terbuka');sfx('win')}catch(e){}}
+ else{bad++;$('trIn').value='';$('trM').textContent='Kode salah.';if(bad>=5){lockUntil=now+60000;bad=0;$('trM').textContent='Terlalu banyak percobaan. Tunggu 60 detik.'}}};
+$('trOk').onclick=tryCode;$('trNo').onclick=close;$('trIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')tryCode()});
+for(const ev of['pointerdown','touchstart','mousedown','keydown','keyup'])bx.addEventListener(ev,e=>e.stopPropagation());
+// kombinasi: ketuk lencana versi 7x cepat
+const trg=$('verBadge');
+if(trg){trg.style.pointerEvents='auto';trg.addEventListener('click',()=>{if(unlocked)return;const n=performance.now();taps=taps.filter(t=>n-t<5000);taps.push(n);if(taps.length>=7){taps=[];bx.classList.add('on');setTimeout(()=>$('trIn').focus(),50)}})}
+// pengaman: tombol latihan tak berfungsi bila terkunci
+{const _o=$('btnTrain').onclick;$('btnTrain').onclick=function(){if(!unlocked)return;return _o.apply(this,arguments)}}
 }
 
 TWISTS.survive.min=9999;
