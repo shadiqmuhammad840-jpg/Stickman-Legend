@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main, master]
-    paths-ignore: ['susun-blok/**', '.github/workflows/build-susun-blok.yml']
+    paths-ignore: ['susun-blok/**', '.github/workflows/build-susun-blok.yml', 'README.md']
   workflow_dispatch:
 
 permissions:
@@ -112,3 +112,5 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Stickman-Legend.apk
           gh release create "v${{ github.run_number }}" Stickman-Legend.apk --title "Stickman Legend v${{ github.run_number }}" --notes "Unduh Stickman-Legend.apk lalu pasang di HP Android."
+          gh release delete latest-stickman-legend --cleanup-tag -y || true
+          gh release create latest-stickman-legend Stickman-Legend.apk --latest=false --title "Stickman Legend (terbaru)" --notes "Selalu berisi APK Stickman Legend versi terbaru (v${{ github.run_number }})."

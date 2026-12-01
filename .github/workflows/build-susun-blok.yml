@@ -37,3 +37,5 @@ jobs:
         run: |
           cp susun-blok/app/build/outputs/apk/debug/app-debug.apk Susun-Blok.apk
           gh release create "susun-blok-v${{ github.run_number }}" Susun-Blok.apk --title "Susun Blok v${{ github.run_number }}" --notes "Unduh Susun-Blok.apk lalu pasang di HP Android."
+          gh release delete latest-susun-blok --cleanup-tag -y || true
+          gh release create latest-susun-blok Susun-Blok.apk --latest=false --title "Susun Blok (terbaru)" --notes "Selalu berisi APK Susun Blok versi terbaru (v${{ github.run_number }})."
