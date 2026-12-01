@@ -6,6 +6,9 @@ on:
     paths: ['susun-blok/**', '.github/workflows/build-susun-blok.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,10 +18,25 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - name: Build
+
+      - name: Build APK
         working-directory: susun-blok
-        run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: gradle assembleDebug --no-daemon
+
+      - name: Cek tanda tangan
+        run: keytool -printcert -jarfile susun-blok/app/build/outputs/apk/debug/app-debug.apk | grep -i "Owner\|SHA256"
+
+      - name: Simpan sebagai artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: SusunBlok-apk
+          name: susun-blok-apk
           path: susun-blok/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Buat Release (unduh langsung dari HP)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp susun-blok/app/build/outputs/apk/debug/app-debug.apk Susun-Blok.apk
+          gh release create "susun-blok-v${{ github.run_number }}" Susun-Blok.apk --title "Susun Blok v${{ github.run_number }}" --notes "Unduh Susun-Blok.apk lalu pasang di HP Android."
