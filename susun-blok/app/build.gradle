@@ -6,7 +6,7 @@ android {
         applicationId 'com.susunblok.game'
         minSdk 24
         targetSdk 34
-        versionCode (System.getenv('RUN_NUMBER') ?: '1').toInteger()
+        versionCode Integer.parseInt(System.getenv('RUN_NUMBER') ?: '1')
         versionName "1.${System.getenv('RUN_NUMBER') ?: '0'}"
     }
     signingConfigs {
