@@ -922,6 +922,60 @@ html[data-land="1"] .panel > .dgrid{grid-row:2;align-content:start}
 #coach .cd i{width:8px;height:8px;border-radius:2px;background:var(--cell);border:2px solid var(--ink)}
 #coach .cd i.on{background:var(--gold)}
 #coach .cb .btn{padding:8px 14px;font-size:14px}
+
+/* V35: tampilan baru deck, blind, akhir run */
+.dgrid .dtile{--dc:#8E9BB5;flex-direction:row;align-items:center;gap:9px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 28%,#170C2E),#170C2E 72%);
+  animation:dIn .38s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i,0)*30ms)}
+.dgrid .dtile::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 6px,transparent 6px 12px)}
+.dgrid .dtile:not(.locked){box-shadow:0 3px 0 var(--ink),inset 0 0 0 2px color-mix(in srgb,var(--dc) 45%,transparent)}
+.dgrid .dtile:not(.locked):active{transform:translateY(2px) scale(.98)}
+.dgrid .dtile b{color:color-mix(in srgb,var(--dc) 45%,#fff);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.demb{flex:none;width:34px;height:44px;border-radius:7px;border:2px solid var(--ink);display:grid;place-items:center;
+  box-shadow:2px 2px 0 var(--ink),-2px 3px 0 -1px rgba(0,0,0,.45);transform:rotate(-5deg);position:relative;z-index:1}
+.dgrid .dtile:nth-child(even) .demb{transform:rotate(5deg)}
+.demb svg{width:22px;height:22px}
+.dtx{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative;z-index:1}
+.dgrid .dtile.locked{opacity:.78}
+.dgrid .dtile.locked .demb{filter:grayscale(1) brightness(.65)}
+.dgrid .dtile.locked b{color:var(--muted);text-shadow:none}
+.dbar{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:3px}
+.dbar u{display:block;height:100%;background:var(--dc)}
+@keyframes dIn{from{opacity:0;transform:translateY(10px) scale(.95)}}
+html[data-land="1"] .dtile .dl{display:none}
+html[data-land="1"] .dtile .ds{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html[data-land="1"] .demb{width:26px;height:34px}
+html[data-land="1"] .demb svg{width:16px;height:16px}
+@media (max-height:700px){html:not([data-land="1"]) .dgrid .dtile .demb{width:26px;height:32px}html:not([data-land="1"]) .dgrid .dtile .demb svg{width:16px;height:16px}}
+
+.bl{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 7px,transparent 7px 14px)}
+.bl .bl-name{display:flex;align-items:center;justify-content:center;gap:4px}
+.bl .bl-name svg{width:16px;height:16px;flex:none}
+.bl .bl-sub{font-size:10px;line-height:1.1;color:var(--bc);letter-spacing:.04em;padding:0 3px;min-height:11px}
+.bl .bl-rew{display:flex;justify-content:center;gap:2px;min-height:14px}
+.coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3B0,#FFD24D 55%,#C98A00);border:2px solid var(--ink);box-sizing:border-box}
+.bl.now{animation:blNow 1.6s ease-in-out infinite alternate}
+@keyframes blNow{from{box-shadow:0 8px 0 var(--ink),0 0 8px color-mix(in srgb,var(--bc) 40%,transparent)}to{box-shadow:0 8px 0 var(--ink),0 0 22px color-mix(in srgb,var(--bc) 80%,transparent)}}
+.bl.done{position:relative}
+.bl.done::after{content:"✓";position:absolute;right:6px;top:34px;font-family:var(--display);font-size:30px;color:#3DDBB0;text-shadow:0 3px 0 var(--ink);transform:rotate(-12deg)}
+
+.endban{display:flex;align-items:center;gap:12px;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px),linear-gradient(160deg,var(--ec,#FFD24D),#170C2E 85%);animation:dIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.endban.win{--ec:#8A6A00}
+.endban.lose{--ec:#7A1F3A}
+.endban svg{flex:none;width:46px;height:46px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+.endban .pnl-head{min-width:0}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.stc{background:#170C2E;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:6px 8px;text-align:center;animation:dIn .4s cubic-bezier(.2,.9,.3,1.2) both}
+.stc:nth-child(2){animation-delay:70ms}.stc:nth-child(3){animation-delay:140ms}.stc:nth-child(4){animation-delay:210ms}
+.stc small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.stc b{display:block;font-family:var(--display);font-weight:400;font-size:22px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.stwide{text-align:center;font-size:14px;color:var(--muted)}
+.stwide b{color:var(--fg);font-weight:600}
+.pnl-head h2::after{content:"";display:block;width:64px;height:4px;margin-top:5px;border-radius:2px;background:linear-gradient(90deg,var(--gold,#FFD24D),#FF8A4A);box-shadow:0 2px 0 var(--ink)}
+.endban .pnl-head h2::after{display:none}
+.stgrid.two{grid-template-columns:1fr 1fr}
+@media (max-height:700px){html:not([data-land="1"]) .bl .bl-sub{display:none}html:not([data-land="1"]) .bl .bl-state{display:none}html:not([data-land="1"]) .bl{gap:3px}html:not([data-land="1"]) .bl .bl-goal b{font-size:21px}html:not([data-land="1"]) .endban svg{width:38px;height:38px}}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -2564,9 +2618,13 @@ html[data-land="1"] .panel > .dgrid{grid-row:2;align-content:start}
       var info = blindInfo(r0 + k);
       var st = k < b.kind ? 'done' : (k === b.kind ? 'now' : 'next');
       var label = k < b.kind ? 'Selesai' : (k === b.kind ? 'Giliranmu' : 'Berikutnya');
-      return '<div class="bl ' + st + '" data-k="' + k + '"><div class="bl-name">' + ['Kecil', 'Besar', 'Boss'][k] + '</div>' +
+      var ico = ['<circle cx="12" cy="12" r="7" fill="#fff" stroke="#1A0E2E" stroke-width="2.4"/>',
+                 '<circle cx="9" cy="12" r="5.5" fill="#fff" stroke="#1A0E2E" stroke-width="2.2"/><circle cx="16" cy="12" r="5.5" fill="#FFE9A8" stroke="#1A0E2E" stroke-width="2.2"/>',
+                 '<path d="M4 18L5 7L9.5 12L12 5L14.5 12L19 7L20 18Z" fill="#FFD24D" stroke="#1A0E2E" stroke-width="2" stroke-linejoin="round"/>'][k];
+      return '<div class="bl ' + st + '" data-k="' + k + '"><div class="bl-name"><svg viewBox="0 0 24 24" aria-hidden="true">' + ico + '</svg>' + ['Kecil', 'Besar', 'Boss'][k] + '</div>' +
         '<div class="bl-goal"><small>Skor min</small><b>' + fmt(info.target) + '</b></div>' +
-        '<div class="bl-rew">' + new Array(info.reward + 1).join('$') + '</div>' +
+        '<div class="bl-sub">' + (k === 2 ? BOSSES[info.boss].name : ['Pemanasan', 'Menengah', 'Boss'][k]) + '</div>' +
+        '<div class="bl-rew">' + new Array(info.reward + 1).join('<i class="coin"></i>') + '</div>' +
         '<div class="bl-state">' + label + '</div></div>';
     }).join('');
     panelEl.innerHTML =
@@ -2959,18 +3017,17 @@ html[data-land="1"] .panel > .dgrid{grid-row:2;align-content:start}
     setBg(kind === 'win' ? 'win' : 'lose');
     var record = !run.practice && run.cleared > run.startBest && run.cleared > 0 ? '<div class="sum"><b>Rekor baru!</b> ' + run.cleared + ' ronde dalam satu run.</div>' : '';
     if (kind === 'win'){
-      html = '<div class="pnl-head"><small>Run selesai</small><h2>Semua Ante tuntas!</h2></div>' + record + unlockNote() + (run.ascUp ? '<div class="sum"><b>Level Api ' + run.ascUp + ' terbuka!</b> Kesulitan lebih tinggi tersedia di layar pilih deck.</div>' : '') +
-        '<div class="endstats"><span>Ronde dimenangkan <b>' + run.cleared + '</b></span><span>Rekor <b>' + rbest + ' ronde</b></span></div>' +
+      html = '<div class="endban win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H17V10C17 13 14.5 15 12 15C9.5 15 7 13 7 10Z" fill="#FFD24D" stroke="#1A0E2E" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 6H4V8C4 10 5.5 11 7 11M17 6H20V8C20 10 18.5 11 17 11M12 15V19M8 20H16" fill="none" stroke="#1A0E2E" stroke-width="1.8" stroke-linecap="round"/></svg><div class="pnl-head"><small>Run selesai</small><h2>Semua Ante tuntas!</h2></div></div>' + record + unlockNote() + (run.ascUp ? '<div class="sum"><b>Level Api ' + run.ascUp + ' terbuka!</b> Kesulitan lebih tinggi tersedia di layar pilih deck.</div>' : '') +
+        '<div class="stgrid"><div class="stc"><small>Ronde menang</small><b>' + run.cleared + '</b></div><div class="stc"><small>Rekor</small><b>' + rbest + '</b></div>' + (run.asc ? '<div class="stc"><small>Level Api</small><b>' + run.asc + '</b></div>' : '') + '</div>' +
         '<div class="own"><small>Jimatmu</small><div class="jimat">' + chipsHtml(false) + '</div></div>' +
         '<div class="prow"><button class="btn ghost" type="button" data-act="newrun">Run baru</button>' +
         '<button class="btn" type="button" data-act="endless">Lanjut tanpa batas</button></div>';
     } else {
       var b = blindInfo(run.round);
-      html = '<div class="pnl-head"><small>' + reason + '</small><h2>Run berakhir</h2></div>' + record + unlockNote() +
-        '<div class="endstats"><span>Berhenti di <b>Ante ' + b.ante + ' · ' + b.name + '</b></span>' +
-        '<span>Skor <b>' + fmt(score) + '</b> dari target <b>' + fmt(run.target) + '</b></span>' +
-        '<span>Ronde dimenangkan <b>' + run.cleared + '</b></span>' +
-        '<span>Rekor <b>' + rbest + ' ronde</b></span></div>' +
+      html = '<div class="endban lose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 4 7 4 11C4 14 5.5 15.5 7 16.5V20H17V16.5C18.5 15.5 20 14 20 11C20 7 17 3 12 3Z" fill="#fff" stroke="#1A0E2E" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="11" r="2" fill="#1A0E2E"/><circle cx="15" cy="11" r="2" fill="#1A0E2E"/><path d="M10 20V17M14 20V17" stroke="#1A0E2E" stroke-width="1.8"/></svg><div class="pnl-head"><small>' + reason + '</small><h2>Run berakhir</h2></div></div>' + record + unlockNote() +
+        '<div class="stwide">Berhenti di <b>Ante ' + b.ante + ' · ' + b.name + '</b></div>' +
+        '<div class="stgrid two"><div class="stc"><small>Skor</small><b>' + fmt(score) + '</b></div><div class="stc"><small>Target</small><b>' + fmt(run.target) + '</b></div>' +
+        '<div class="stc"><small>Ronde menang</small><b>' + run.cleared + '</b></div><div class="stc"><small>Rekor</small><b>' + rbest + '</b></div></div>' +
         '<div class="own"><small>Jimatmu</small><div class="jimat">' + chipsHtml(false) + '</div></div>' +
         '<button class="btn" type="button" data-act="newrun">Run baru</button>';
     }
@@ -2980,6 +3037,27 @@ html[data-land="1"] .panel > .dgrid{grid-row:2;align-content:start}
 
   function deckUnlocked(d){ return rbest >= d.need; }
 
+  var DEMB = {
+    biasa: ['#8E9BB5', '<rect x="5" y="5" width="14" height="14" rx="3" fill="#fff" stroke="#1A0E2E" stroke-width="2"/>'],
+    duet: ['#4DA8FF', '<circle cx="9" cy="12" r="5.5" fill="#fff" stroke="#1A0E2E" stroke-width="2"/><circle cx="16" cy="12" r="5.5" fill="#FFD24D" stroke="#1A0E2E" stroke-width="2"/>'],
+    emas: ['#FFD24D', '<circle cx="12" cy="12" r="8" fill="#fff" stroke="#1A0E2E" stroke-width="2"/><path d="M12 7V17M9 10H14C16 10 16 13 14 13H10C8 13 8 16 10 16H15" fill="none" stroke="#B8860B" stroke-width="1.8"/>'],
+    benih: ['#3DDBB0', '<path d="M12 20V11" stroke="#1A0E2E" stroke-width="2.4" fill="none"/><path d="M12 12C5 12 4 7 4 4C9 4 12 6 12 12Z" fill="#fff" stroke="#1A0E2E" stroke-width="1.8"/><path d="M12 14C18 14 20 10 20 7C15 7 12 9 12 14Z" fill="#B7F5DE" stroke="#1A0E2E" stroke-width="1.8"/>'],
+    pelangi: ['linear-gradient(135deg,#FF5A6E,#FFD24D,#3DDBB0,#4DA8FF)', '<path d="M3 18C3 9 21 9 21 18" fill="none" stroke="#fff" stroke-width="3"/><path d="M7 18C7 13 17 13 17 18" fill="none" stroke="#1A0E2E" stroke-width="3"/>'],
+    kaca: ['#9DE8FF', '<path d="M12 3L20 10L12 21L4 10Z" fill="#fff" stroke="#1A0E2E" stroke-width="2"/><path d="M4 10H20M9 10L12 3L15 10L12 21Z" fill="none" stroke="#6AC8E8" stroke-width="1.4"/>'],
+    ramping: ['#B0B8C8', '<rect x="6" y="4" width="3.5" height="16" rx="1.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.6"/><rect x="14.5" y="4" width="3.5" height="16" rx="1.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.6"/>'],
+    berani: ['#FF6B5E', '<path d="M13 3L6 13H11L10 21L18 10H13Z" fill="#FFD24D" stroke="#1A0E2E" stroke-width="2" stroke-linejoin="round"/>'],
+    untung: ['#7DDC5A', '<circle cx="9" cy="9" r="4.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.8"/><circle cx="15" cy="9" r="4.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.8"/><circle cx="9" cy="15" r="4.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.8"/><circle cx="15" cy="15" r="4.5" fill="#fff" stroke="#1A0E2E" stroke-width="1.8"/>'],
+    dagang: ['#FFA03C', '<path d="M6 9H18L19 20H5Z" fill="#fff" stroke="#1A0E2E" stroke-width="2" stroke-linejoin="round"/><path d="M9 9V7C9 3 15 3 15 7V9" fill="none" stroke="#1A0E2E" stroke-width="2"/>'],
+    level: ['#B07CFF', '<path d="M5 12L12 5L19 12M5 19L12 12L19 19" fill="none" stroke="#1A0E2E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12L12 5L19 12M5 19L12 12L19 19" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'],
+    penjudi: ['#FF5AA5', '<rect x="4" y="4" width="16" height="16" rx="4" fill="#fff" stroke="#1A0E2E" stroke-width="2"/><circle cx="9" cy="9" r="1.6" fill="#1A0E2E"/><circle cx="15" cy="9" r="1.6" fill="#1A0E2E"/><circle cx="12" cy="12" r="1.6" fill="#1A0E2E"/><circle cx="9" cy="15" r="1.6" fill="#1A0E2E"/><circle cx="15" cy="15" r="1.6" fill="#1A0E2E"/>'],
+    pemburu: ['#E04646', '<circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 2V8M12 16V22M2 12H8M16 12H22" stroke="#1A0E2E" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#FFD24D"/>']
+  };
+  function dembHtml(id, locked){
+    var E = DEMB[id] || DEMB.biasa;
+    return '<i class="demb" style="background:' + E[0] + '">' + (locked
+      ? '<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="#fff" stroke="#1A0E2E" stroke-width="2"/><path d="M8 10V7C8 2 16 2 16 7V10" fill="none" stroke="#1A0E2E" stroke-width="2"/></svg>'
+      : '<svg viewBox="0 0 24 24">' + E[1] + '</svg>') + '</i>';
+  }
   function ascHtml(){
     if (ascMax < 1) return '';
     return '<div class="asc"><button class="btn ghost" type="button" data-act="asc" data-d="-1" aria-label="Level Api turun">−</button>' +
@@ -2989,9 +3067,12 @@ html[data-land="1"] .panel > .dgrid{grid-row:2;align-content:start}
   function showDeckPick(){
     ascSel = Math.min(ascSel, ascMax);
     var cards = DECKS.map(function(d, i){
-      var ok = deckUnlocked(d);
-      return ok ? '<button class="dtile" type="button" data-act="deck" data-i="' + i + '"><b>' + d.name + '</b><span class="dl">' + d.desc + '</span><span class="ds">' + d.sh + '</span></button>'
-                : '<div class="dtile locked"><b>' + d.name + '</b><span>Terkunci: menangkan ' + d.need + ' ronde dalam satu run.</span></div>';
+      var ok = deckUnlocked(d), col = (DEMB[d.id] || DEMB.biasa)[0];
+      var cc = col.indexOf('#') === 0 ? col : '#FFD24D';
+      return ok ? '<button class="dtile" type="button" data-act="deck" data-i="' + i + '" style="--dc:' + cc + ';--i:' + i + '">' + dembHtml(d.id) +
+                  '<span class="dtx"><b>' + d.name + '</b><span class="dl">' + d.desc + '</span><span class="ds">' + d.sh + '</span></span></button>'
+                : '<div class="dtile locked" style="--dc:' + cc + ';--i:' + i + '">' + dembHtml(d.id, true) +
+                  '<span class="dtx"><b>' + d.name + '</b><span class="ds">Rekor ' + Math.min(rbest, d.need) + '/' + d.need + ' ronde</span><em class="dbar"><u style="width:' + Math.round(100 * Math.min(1, rbest / d.need)) + '%"></u></em></span></div>';
     }).join('');
     panelEl.innerHTML =
       '<div class="pnl-head dhead"><div><small>Run ke-' + (runsPlayed + 1) + ' · rekor ' + rbest + ' ronde</small><h2>Pilih deck</h2></div>' + ascHtml() + '<button class="btn ghost dmenu" type="button" data-act="tomenu">Menu</button></div>' +
