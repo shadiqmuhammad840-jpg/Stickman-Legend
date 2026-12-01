@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main, master]
+    paths-ignore: ['susun-blok/**', '.github/workflows/build-susun-blok.yml']
   workflow_dispatch:
 
 permissions:
