@@ -755,7 +755,7 @@ html[data-view="lobby"] .logo b{font-size:clamp(34px,calc(var(--vhh) * .078),58p
 html[data-view="lobby"] .logo small{margin-top:6px;font-size:11px}
 html[data-view="lobby"] .hero-cards{flex:0 1 auto;height:clamp(60px,calc(var(--vhh) * .17),132px);min-height:0;padding-top:4px;overflow:hidden}
 html[data-view="lobby"] .hc{width:auto;height:100%;margin:0 -5px}
-html[data-sh="1"][data-view="lobby"] .hero-cards{display:none}
+html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vhh) * .2),64px)}
 html[data-view="lobby"] .lstats div{padding:4px 6px}
 html[data-view="lobby"] .lstats b{font-size:17px}
 html[data-view="lobby"] .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -976,6 +976,33 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
 .endban .pnl-head h2::after{display:none}
 .stgrid.two{grid-template-columns:1fr 1fr}
 @media (max-height:700px){html:not([data-land="1"]) .bl .bl-sub{display:none}html:not([data-land="1"]) .bl .bl-state{display:none}html:not([data-land="1"]) .bl{gap:3px}html:not([data-land="1"]) .bl .bl-goal b{font-size:21px}html:not([data-land="1"]) .endban svg{width:38px;height:38px}}
+
+/* V36: maskot Tuan Balok */
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.mo2{display:none;transform-box:fill-box;transform-origin:center}
+.talk .mo2{display:block;animation:mtalk .24s ease-in-out infinite alternate}
+.talk .mo{display:none}
+@keyframes mtalk{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.mav{flex:none;display:block;width:50px;height:50px;filter:drop-shadow(0 3px 0 rgba(15,8,36,.7));animation:mbob 2.6s ease-in-out infinite}
+.mav svg{width:100%;height:100%;display:block}
+@keyframes mbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+.talk.mav{animation-duration:.7s}
+.mrow{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.mbody{min-width:0}
+#coach.tcl .mrow{margin-bottom:5px;gap:8px}
+#coach.tcl .mav{width:38px;height:38px}
+#coach .mbody .ct{margin-top:2px}
+.endban .mav{width:50px;height:50px}
+.mcard{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mcard .face{background:linear-gradient(170deg,#3A1E6E,#1E0F44)}
+.mbub{position:relative;flex:0 1 52cqw;min-width:0;max-height:100%;overflow:hidden;background:#FFF3D6;color:#2A1458;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:5px 9px;font-size:clamp(10.5px,3.2cqw,13px);line-height:1.25;font-weight:600}
+.mbub::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:7px solid var(--ink);border-left:0}
+.mbub::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-4px;border:4px solid transparent;border-right:5px solid #FFF3D6;border-left:0}
+html[data-view="lobby"] .hero-cards{pointer-events:none}
+html[data-view="lobby"] .hero-cards .mcard,html[data-view="lobby"] .hero-cards .mbub{pointer-events:auto}
+html[data-view="lobby"] .hero-cards{height:clamp(56px,min(calc(var(--vhh) * .24),30cqw),150px)}
+html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vhh) * .2),64px)}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -1044,7 +1071,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
       <div class="deco" aria-hidden="true">
         <i class="dt" style="--cc:var(--c0)"></i><i class="dt" style="--cc:var(--c1);animation-delay:.15s"></i><i class="dt" style="--cc:var(--c2);animation-delay:.3s"></i><i class="dt" style="--cc:var(--c3);animation-delay:.45s"></i><i class="dt" style="--cc:var(--c4);animation-delay:.6s"></i>
       </div>
-      <div class="hero-cards" id="heroCards" aria-hidden="true"></div>
+      <div class="hero-cards" id="heroCards"></div>
     </div>
     <div class="lstats" id="lstats"></div>
     <div class="uniq"><div><b>Gudang bentuk</b>Susun tumpukan bloknya sendiri, seperti deck kartu.</div><div><b>Zona papan</b>Hancurkan garis lewat zona untuk bonus.</div></div>
@@ -2297,7 +2324,8 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
   RELICS.lilin = R_('Lilin Boss', '+2 mult tumbuh tiap boss', 7, 'Memberi +2 mult dan tumbuh +3 mult setiap kali kamu mengalahkan Blind Boss. Tidak ada batas.', function(x){ if (x.n > 0){ x.mult += 2 + 3 * (run.rs.lilin || 0); return true; } });
   RELICS.ransel = R_('Ransel Kecil', '+1 langkah tiap ronde', 6, '+1 langkah di setiap ronde. Tidak punya efek skor, tapi memberi napas tambahan untuk semua jimat lain.', function(){ return false; });
 
-  var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir'];
+  RELICS.balok = R_('Tuan Balok', '+3 mult, tumbuh tiap ronde', 14, 'Maskot Susun Blok. Memberi +3 mult, ditambah +1 mult untuk setiap ronde yang sudah kamu menangkan di run ini, dan +$1 setiap kali kamu memenangkan ronde. Tumbuh bersamamu tanpa batas.', function(x){ if (x.n > 0){ x.mult += 3 + (run.round || 0); return true; } });
+  var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir', 'balok'];
   var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0; });
 
   var SPECIALS = {
@@ -2436,6 +2464,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
       case 'jurulatih': var jl = levelSum() * 3; v = {n: jl, t: '+' + jl + ' mult', k: 'mult', cap: 18}; break;
       case 'lemari': var lm = run.deck.length * 20; v = {n: lm, t: '+' + lm + ' chip', k: 'chip', cap: 160}; break;
       case 'salju': v = {n: rs.salju || 0, t: '+' + (rs.salju || 0) + ' mult', k: 'mult', cap: 12}; break;
+      case 'balok': v = {n: 3 + (run.round || 0), t: '+' + (3 + (run.round || 0)) + ' mult', k: 'mult', cap: 40}; break;
       case 'lilin': v = {n: 2 + 3 * (rs.lilin || 0), t: '+' + (2 + 3 * (rs.lilin || 0)) + ' mult', k: 'mult', cap: 30}; break;
       case 'tunas': v = {n: 2 + 2 * (rs.tunas || 0), t: '+' + (2 + 2 * (rs.tunas || 0)) + ' mult', k: 'mult', cap: 30}; break;
       case 'kocokan': v = {n: rs.kocokan || 0, t: '+' + (rs.kocokan || 0) + ' mult', k: 'mult', cap: 20}; break;
@@ -2957,6 +2986,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
     var bonus = 3 * effCount('tabungan');
     if (hasRelic('jampasir')) run.rs.jam = (run.rs.jam || 0) + 1;
     if (hasRelic('tunas')) run.rs.tunas = (run.rs.tunas || 0) + 1;
+    if (hasRelic('balok')) bonus += 1;
     if (hasRelic('lilin') && b.kind === 2) run.rs.lilin = (run.rs.lilin || 0) + 1;
     run.effs.push(Math.max(0, Math.min(1, left / b.moves)));
     var lastTwo = run.effs.slice(-2);
@@ -3486,6 +3516,56 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
   RELIC_ART.lilin = {t: '+3 / BOSS', cat: 'grow', svg: '<rect x="22" y="26" width="20" height="28" rx="4" ~ fill="#FFF3D6"/><path d="M32 8C40 18 40 24 32 24C24 24 24 18 32 8Z" ~ fill="#FF8A4A"/><path d="M32 16V22" ^ fill="none"/>'};
   RELIC_ART.ransel = {t: '+1 LANGKAH', cat: 'move', svg: '<rect x="14" y="20" width="36" height="34" rx="9" ~ fill="#3DDBB0"/><path d="M22 20V14C22 8 42 8 42 14V20" ~ fill="none" stroke-width="7"/><rect x="22" y="36" width="20" height="10" rx="3" ^ fill="#FFF3D6"/>'};
 
+  RELIC_ART.balok = {t: 'MASKOT', cat: 'lgd', svg: '<rect x="17" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="37" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="9" y="13" width="46" height="42" rx="11" ~ fill="#B07CFF"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff" fill-opacity=".28"/><g class="eyes"><circle cx="23" cy="32" r="6" fill="#fff"/><circle cx="41" cy="32" r="6" fill="#fff"/><circle cx="24" cy="33" r="3" fill="#2A1458"/><circle cx="42" cy="33" r="3" fill="#2A1458"/><circle cx="25" cy="32" r="1" fill="#fff"/><circle cx="43" cy="32" r="1" fill="#fff"/></g><ellipse cx="16" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><ellipse cx="48" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><path class="mo" d="M25 43Q32 51 39 43" fill="none" stroke="#2A1458" stroke-width="3" stroke-linecap="round"/><ellipse class="mo2" cx="32" cy="45" rx="5.5" ry="4.5" fill="#2A1458"/>'};
+
+  var MASC_LINES = [
+    'Halo! Aku Tuan Balok, maskot Susun Blok.',
+    'Hancurkan garis untuk mencetak chip × mult!',
+    'Taruh jimat +mult di kiri jimat ×mult ya.',
+    'Jangan lupa Tantangan Harian hari ini!',
+    'Jual jimat yang kurang cocok, beli yang nyambung kombonya.',
+    'Kombo beruntun menaikkan mult. Jaga rantainya!',
+    'Ketuk aku lagi kalau mau tips baru!'
+  ];
+  var mascotTimer = null, mascotType = null, mascotIdx = 0;
+  function mascotAv(cls){ return '<span class="mav ' + (cls || '') + '">' + relicSvg('balok') + '</span>'; }
+  function mascotSay(textEl, avEl, text){
+    if (mascotType) clearInterval(mascotType);
+    var n = 0;
+    if (REDUCED){ textEl.textContent = text; if (avEl) avEl.classList.remove('talk'); return; }
+    textEl.textContent = '';
+    if (avEl) avEl.classList.add('talk');
+    mascotType = setInterval(function(){
+      n += 1;
+      textEl.textContent = text.slice(0, n);
+      if (n >= text.length){ clearInterval(mascotType); mascotType = null; if (avEl) avEl.classList.remove('talk'); }
+    }, 22);
+  }
+  function lobbySay(next){
+    var card = document.getElementById('mcard'), bub = document.getElementById('mbub');
+    if (!card || !bub) return;
+    if (next) mascotIdx = (mascotIdx + 1) % MASC_LINES.length;
+    var line = MASC_LINES[mascotIdx];
+    if (mascotIdx === 3 && ascMax > 0) line = 'Level Api sudah terbuka. Berani main lebih panas?';
+    mascotSay(bub, card, line);
+  }
+  function lobbyMascot(){
+    document.getElementById('heroCards').innerHTML =
+      '<div class="hf mcard" id="mcard" role="button" aria-label="Tuan Balok, ketuk untuk tips" style="--rc:#FFD24D;--k:1">' + relicArt('balok') + '</div>' +
+      '<div class="mbub"><span id="mbub"></span></div>';
+    var card = document.getElementById('mcard');
+    card.addEventListener('click', function(){ sfx('pick'); lobbySay(true); if (mascotTimer) clearInterval(mascotTimer); mascotTimer = setInterval(autoSay, 6500); });
+    mascotIdx = Math.floor(Math.random() * MASC_LINES.length);
+    lobbySay(false);
+    if (mascotTimer) clearInterval(mascotTimer);
+    mascotTimer = setInterval(autoSay, 6500);
+  }
+  function autoSay(){
+    var lob = document.getElementById('lobby');
+    if (!lob || lob.hidden || !document.getElementById('mcard')){ return; }
+    lobbySay(true);
+  }
+
   function relicSvg(id){
     var A = RELIC_ART[id];
     if (!A) return '';
@@ -4012,11 +4092,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
   }
 
   function renderLobby(){
-    var ids = Object.keys(RELICS).sort(function(){ return Math.random() - 0.5; }).slice(0, 5);
-    var sz = [0.72, 0.86, 1, 0.86, 0.72], dy = [6, -2, -8, -2, 6];
-    document.getElementById('heroCards').innerHTML = ids.map(function(id, i){
-      return '<div class="hf" style="--rc:' + RARITY[rarityOf(RELICS[id].price)].c + ';--k:' + sz[i] + ';--dy:' + dy[i] + 'px;animation-delay:' + (i * 0.35) + 's">' + relicArt(id) + '</div>';
-    }).join('');
+    lobbyMascot();
     document.getElementById('lstats').innerHTML =
       '<div><small>Rekor klasik</small><b>' + fmt(best) + '</b></div>' +
       '<div><small>Rekor run</small><b>' + rbest + ' ronde</b></div>' +
@@ -4803,13 +4879,23 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
       tutShow();
     }, 420);
   }
+  var lastSay = '';
+  function coachSay(){
+    var pe = ccEl.querySelector('.mbody p'), av = ccEl.querySelector('.mav');
+    if (!pe) return;
+    var full = pe.textContent;
+    if (full === lastSay){ if (av) av.classList.remove('talk'); return; }
+    lastSay = full;
+    pe.style.minHeight = pe.offsetHeight + 'px';
+    mascotSay(pe, av, full);
+  }
   function tutShow(){
     var st = tutSeq[tutI], el = st.sel ? document.querySelector(st.sel) : null;
     if (!tutVisible(el)) el = null;
     var vw = ROT ? window.innerHeight : window.innerWidth, vh = ROT ? window.innerWidth : window.innerHeight;
     coachEl.classList.toggle('nospot', !el);
     var last = tutI === tutSeq.length - 1;
-    ccEl.innerHTML = '<b class="ct">' + st.t + '</b><p>' + st.x + '</p><div class="cb"><span class="cd">' +
+    ccEl.innerHTML = '<div class="mrow">' + mascotAv('talk') + '<div class="mbody"><b class="ct">' + st.t + '</b><p>' + st.x + '</p></div></div><div class="cb"><span class="cd">' +
       tutSeq.map(function(q, k){ return '<i' + (k === tutI ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' +
       '<button type="button" class="btn ghost" data-c="skip">Lewati</button>' +
       '<button type="button" class="btn go" data-c="next">' + (last ? 'Mengerti!' : 'Lanjut') + '</button></div>';
@@ -4828,6 +4914,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
       top = Math.round((vh - ch) / 2);
     }
     ccEl.style.left = left + 'px'; ccEl.style.top = Math.max(8, Math.min(vh - ch - 8, top)) + 'px';
+    coachSay();
   }
   function tutEnd(all){
     tutDone[tutKey] = 1;
@@ -4911,7 +4998,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
     coachEl.hidden = false; coachEl.classList.add('tcl');
     coachEl.classList.toggle('nospot', !el);
     var vw = ROT ? window.innerHeight : window.innerWidth, vh = ROT ? window.innerWidth : window.innerHeight;
-    ccEl.innerHTML = '<b class="ct">' + c.t + '</b><p>' + c.x + '</p><div class="cb">' +
+    ccEl.innerHTML = '<div class="mrow">' + mascotAv('talk') + '<div class="mbody"><b class="ct">' + c.t + '</b><p>' + c.x + '</p></div></div><div class="cb">' +
       '<button type="button" class="btn ghost" data-tc="exit">Keluar</button>' +
       (c.btn ? '<button type="button" class="btn go" data-tc="next">Lanjut</button>' : '') + '</div>';
     var cw = Math.min(330, vw - 24);
@@ -4931,6 +5018,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
     if (c.pos === 'b') top = vh - ch - 10;
     ccEl.style.left = Math.round((vw - cw) / 2) + 'px';
     ccEl.style.top = Math.max(8, Math.min(vh - ch - 8, top)) + 'px';
+    coachSay();
   }
   function tutSet(s){ run.tut.s = s; tcShow(); }
   function tutCheck(){
@@ -4960,7 +5048,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
     tutFinishAll();
     setBg('win');
     panelEl.innerHTML =
-      '<div class="pnl-head"><small>Tutorial</small><h2>Tutorial selesai!</h2></div>' +
+      '<div class="endban win">' + mascotAv('') + '<div class="pnl-head"><small>Tuan Balok berkata</small><h2>Tutorial selesai!</h2></div></div>' +
       '<div class="sum"><b>Kamu sudah bisa:</b> menyusun blok dan menghancurkan garis, membaca skor CHIP × MULT, membangun kombo, dan membeli jimat di toko.</div>' +
       '<div class="note">Di run sungguhan ada 12 ronde dan kamu bisa kalah kalau langkah habis atau papan penuh. Pilih deck, kumpulkan jimat, dan tembus Boss!</div>' +
       '<div class="prow"><button class="btn ghost" type="button" data-act="tutlobby">Ke lobi</button><button class="btn go" type="button" data-act="tutgo">Mulai run sungguhan</button></div>';
