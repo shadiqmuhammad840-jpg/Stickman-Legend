@@ -1003,6 +1003,16 @@ html[data-view="lobby"] .hero-cards{pointer-events:none}
 html[data-view="lobby"] .hero-cards .mcard,html[data-view="lobby"] .hero-cards .mbub{pointer-events:auto}
 html[data-view="lobby"] .hero-cards{height:clamp(56px,min(calc(var(--vhh) * .24),30cqw),150px)}
 html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vhh) * .2),64px)}
+
+/* V38 */
+.coraB{position:absolute;left:6px;top:6px;z-index:7;display:flex;align-items:center;gap:6px;max-width:78%;background:#FFF3D6;color:#2A1458;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:3px 10px 3px 4px;font-size:12px;font-weight:700;line-height:1.2;pointer-events:none}
+.coraB.in{animation:coraIn .28s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes coraIn{from{opacity:0;transform:translateY(-8px) scale(.9)}}
+.coraB .mav{width:32px;height:32px}
+.mav.happy .mo{d:path("M23 42Q32 55 41 42")}
+.mav.sad .mo{d:path("M25 50Q32 41 39 50")}
+.mav.worry .mo{d:path("M25 47Q32 43 39 47")}
+.mav.sad .eyes,.mav.worry .eyes{transform:translateY(1px)}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -1049,6 +1059,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     <div class="board" id="board" aria-label="Papan 8 kali 8"></div>
     <div class="pop" id="pop" aria-live="polite"></div>
     <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="coraB" id="coraB" hidden></div>
     <div class="over" id="over" hidden>
       <h2>Tidak ada ruang</h2>
       <p>Skor akhir</p>
@@ -2325,6 +2336,32 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELICS.ransel = R_('Ransel Kecil', '+1 langkah tiap ronde', 6, '+1 langkah di setiap ronde. Tidak punya efek skor, tapi memberi napas tambahan untuk semua jimat lain.', function(){ return false; });
 
   RELICS.balok = R_('Cora', '+3 mult, tumbuh tiap ronde', 14, 'Sahabat setia Susun Blok. Memberi +3 mult, ditambah +1 mult untuk setiap ronde yang sudah kamu menangkan di run ini, dan +$1 setiap kali kamu memenangkan ronde. Tumbuh bersamamu tanpa batas.', function(x){ if (x.n > 0){ x.mult += 3 + (run.round || 0); return true; } });
+
+  /* V38: 24 jimat baru */
+  RELICS.pondasi = R_('Dasar Kokoh', '+40 chip, 1 garis', 3, '+40 chip kalau kamu menghancurkan tepat 1 garis. Cocok untuk gaya main santai.', function(x){ if (x.n === 1){ x.chips += 40; return true; } });
+  RELICS.lipat = R_('Lipat Ganda', '+60 chip, ≥2 garis', 4, '+60 chip kalau kamu menghancurkan 2 garis atau lebih sekaligus.', function(x){ if (x.n >= 2){ x.chips += 60; return true; } });
+  RELICS.raksasa = R_('Blok Raksasa', '+50 chip, blok ≥5', 4, '+50 chip kalau blok yang kamu letakkan terdiri dari 5 kotak atau lebih.', function(x){ if (x.n > 0 && x.size >= 5){ x.chips += 50; return true; } });
+  RELICS.imut = R_('Blok Imut', '+30 chip, blok ≤2', 3, '+30 chip kalau blok yang kamu letakkan hanya 1 atau 2 kotak.', function(x){ if (x.n > 0 && x.size <= 2){ x.chips += 30; return true; } });
+  RELICS.pagar = R_('Pagar Chip', '+25/baris, +10/kolom', 4, '+25 chip untuk setiap baris yang hancur dan +10 chip untuk setiap kolom yang hancur.', function(x){ if (x.n > 0){ x.chips += 25 * x.rows + 10 * x.cols; return true; } });
+  RELICS.pewarna = R_('Pewarna', '+35 chip / garis satu warna', 5, '+35 chip untuk setiap garis satu warna yang hancur.', function(x){ if (x.flush > 0){ x.chips += 35 * x.flush; return true; } });
+  RELICS.prisma = R_('Prisma', '+10 mult / garis pelangi', 6, '+10 mult untuk setiap garis pelangi yang hancur.', function(x){ if (x.rainbow > 0){ x.mult += 10 * x.rainbow; return true; } });
+  RELICS.serial = R_('Pemanasan Panjang', '+1 mult per penghancuran', 5, '+1 mult untuk setiap penghancuran yang sudah kamu lakukan di ronde ini, maksimal +14.', function(x){ if (x.n > 0){ x.mult += Math.min(14, x.clearNo); return true; } });
+  RELICS.tipis = R_('Garis Tipis', '+14 mult, blok ≤3', 5, '+14 mult kalau penghancuran terjadi dengan blok 3 kotak atau lebih kecil.', function(x){ if (x.n > 0 && x.size <= 3){ x.mult += 14; return true; } });
+  RELICS.kejutan = R_('Kejutan Akhir', '+20 mult, langkah terakhir', 5, '+20 mult kalau penghancuran terjadi di langkah terakhir ronde itu.', function(x){ if (x.n > 0 && x.moves === 0){ x.mult += 20; return true; } });
+  RELICS.pembersih = R_('Pembersih Ulung', '+30 mult, papan bersih', 8, '+30 mult kalau penghancuran ini membuat papan benar-benar bersih.', function(x){ if (x.perfect){ x.mult += 30; return true; } });
+  RELICS.pasangan = R_('Pasangan Serasi', '+9 mult, tepat 2 garis', 4, '+9 mult kalau kamu menghancurkan tepat 2 garis dalam satu langkah.', function(x){ if (x.n === 2){ x.mult += 9; return true; } });
+  RELICS.menara = R_('Menara', '+9 mult, hanya kolom', 4, '+9 mult kalau yang hancur hanya kolom, tanpa baris.', function(x){ if (x.cols > 0 && x.rows === 0){ x.mult += 9; return true; } });
+  RELICS.jalan = R_('Jalan Raya', '+9 mult, hanya baris', 4, '+9 mult kalau yang hancur hanya baris, tanpa kolom.', function(x){ if (x.rows > 0 && x.cols === 0){ x.mult += 9; return true; } });
+  RELICS.kaya = R_('Orang Kaya', '+1 mult per $5', 6, '+1 mult untuk setiap $5 yang kamu pegang, maksimal +20.', function(x){ var k = Math.min(20, Math.floor(run.money / 5)); if (x.n > 0 && k > 0){ x.mult += k; return true; } });
+  RELICS.pasukan = R_('Pasukan Kecil', '+3 mult per jimat', 5, '+3 mult untuk setiap jimat yang kamu pegang, termasuk dirinya sendiri.', function(x){ if (x.n > 0){ x.mult += 3 * run.relics.length; return true; } });
+  RELICS.gudang = R_('Gudang Penuh', '+1 mult per 2 blok khusus', 5, '+1 mult untuk setiap 2 blok khusus di deckmu.', function(x){ var k = Math.floor(run.deck.length / 2); if (x.n > 0 && k > 0){ x.mult += k; return true; } });
+  RELICS.dobel = R_('Kembar Siam', '+20 mult, 2 baris + 2 kolom', 7, '+20 mult kalau kamu menghancurkan sedikitnya 2 baris dan 2 kolom sekaligus.', function(x){ if (x.rows >= 2 && x.cols >= 2){ x.mult += 20; return true; } });
+  RELICS.bank = R_('Bank Mini', '+$3, papan bersih', 5, '+$3 setiap kali kamu membersihkan seluruh papan.', function(x){ if (x.perfect){ run.money += 3; return true; } });
+  RELICS.sewa = R_('Sewa Slot', '+$1 per slot kosong', 5, '+$1 setiap ronde kamu menang, untuk setiap slot jimat yang masih kosong.', function(){ return false; });
+  RELICS.batuasah = R_('Batu Pengasah', '+1 mult tumbuh', 6, 'Tumbuh +1 setiap kali kamu menghancurkan 2 garis atau lebih. Memberi mult sebesar nilainya. Tidak ada batas.', function(x){ if (x.n >= 2) run.rs.batuasah = (run.rs.batuasah || 0) + 1; if (x.n > 0 && (run.rs.batuasah || 0) > 0){ x.mult += run.rs.batuasah; return true; } });
+  RELICS.kristal = R_('Kristal Chip', '+15 chip tumbuh tiap ronde', 6, 'Memberi +15 chip dan tumbuh +5 chip setiap kali kamu memenangkan ronde. Tidak ada batas.', function(x){ if (x.n > 0){ x.chips += 15 + 5 * (run.rs.kristal || 0); return true; } });
+  RELICS.jaket = R_('Jaket Tebal', '+3 langkah di Boss', 5, '+3 langkah di setiap Blind Boss. Tidak punya efek skor.', function(){ return false; });
+  RELICS.kompas = R_('Kompas', '+2 langkah di Blind Kecil', 4, '+2 langkah di setiap Blind Kecil. Tidak punya efek skor.', function(){ return false; });
   var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir', 'balok'];
   var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0; });
 
@@ -2359,6 +2396,23 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   var WILD = 6 + SPECIAL_KINDS.indexOf('pelangi');
   var toastEl = document.getElementById('toast');
 
+  var coraT = null, coraLast = 0;
+  function coraSay(txt, mood, force){
+    var el = document.getElementById('coraB');
+    if (!el || (run && run.tut)) return;
+    var now = Date.now();
+    if (!force && now - coraLast < 4200) return;
+    coraLast = now;
+    el.innerHTML = mascotAv('talk ' + (mood || 'happy')) + '<span></span>';
+    el.hidden = false;
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+    var tx = el.lastChild;
+    tx.textContent = txt;
+    var av = el.firstChild;
+    setTimeout(function(){ av.classList.remove('talk'); }, Math.min(1800, 300 + txt.length * 35));
+    if (coraT) clearTimeout(coraT);
+    coraT = setTimeout(function(){ el.hidden = true; }, 3400);
+  }
   function showToast(list){
     if (!list.length) return;
     toastEl.textContent = list.join(' · ');
@@ -2389,7 +2443,13 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   var BOSSES = {
     junk:{name:'Puing', desc:'Papan dimulai dengan 8 blok abu-abu.'},
     short:{name:'Waktu Sempit', desc:'Langkah berkurang 3.'},
-    nocombo:{name:'Tanpa Kombo', desc:'Kombo beruntun tidak menambah mult.'}
+    nocombo:{name:'Tanpa Kombo', desc:'Kombo beruntun tidak menambah mult.'},
+    nozone:{name:'Zona Mati', desc:'Zona papan tidak aktif selama ronde ini.'},
+    tax:{name:'Pajak Boss', desc:'Kamu langsung kehilangan $3 saat ronde dimulai.'},
+    weak:{name:'Chip Lemah', desc:'Chip dasar berkurang 30%.'},
+    wide:{name:'Target Raksasa', desc:'Target skor +25%, tapi langkah +2.'},
+    greedy:{name:'Boss Serakah', desc:'Hadiah dasar ronde ini ditiadakan.'},
+    rain:{name:'Hujan Puing', desc:'Tiap 4 blok yang kamu letakkan, 2 puing jatuh ke papan.'}
   };
 
   var LEVEL_NAME = {1: 'Garis Tunggal', 2: 'Garis Ganda', 3: 'Garis Triple+'};
@@ -2434,9 +2494,13 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var aL = run.asc || 0;
     var aT = [1, 1.1, 1.1, 1.1, 1.25, 1.4][aL] * (aL >= 5 && kind === 2 ? 1.1 : 1) * (run.deckId === 'pemburu' && kind === 2 ? 1.15 : 1);
     var target = Math.round(raw * (run.adj || 1) * (run.dmul || 1) * aT / 10) * 10;
-    var boss = run.bosses[(ante - 1) % 3];
+    var boss = run.bosses[(ante - 1) % run.bosses.length];
+    if (kind === 2 && boss === 'wide' && !hasRelic('penakluk')) target = Math.round(target * 1.25 / 10) * 10;
     var moves = BASE_MOVES + (2 * effCount('sabar')) + (run.dmoves || 0) + (run.nextMoves || 0) + (kind === 2 && boss === 'short' && !hasRelic('penakluk') ? -3 : 0) + (run.deckId === 'untung' ? -2 : 0) + (run.deckId === 'duet' ? -1 : 0);
     moves += (hasRelic('ransel') ? 1 : 0) - (aL >= 2 ? 1 : 0);
+    if (kind === 2 && boss === 'wide' && !hasRelic('penakluk')) moves += 2;
+    if (kind === 2 && hasRelic('jaket')) moves += 3;
+    if (kind === 0 && hasRelic('kompas')) moves += 2;
     if (run.tut){ target = r === 0 ? 120 : 200; moves = r === 0 ? 10 : 14; }
     return {ante: ante, kind: kind, name: ['Blind Kecil', 'Blind Besar', 'Blind Boss'][kind],
             target: target, boss: boss, moves: moves, reward: Math.max(1, [3, 4, 5][kind] - (aL >= 3 ? 1 : 0))};
@@ -2464,6 +2528,8 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       case 'jurulatih': var jl = levelSum() * 3; v = {n: jl, t: '+' + jl + ' mult', k: 'mult', cap: 18}; break;
       case 'lemari': var lm = run.deck.length * 20; v = {n: lm, t: '+' + lm + ' chip', k: 'chip', cap: 160}; break;
       case 'salju': v = {n: rs.salju || 0, t: '+' + (rs.salju || 0) + ' mult', k: 'mult', cap: 12}; break;
+      case 'batuasah': v = {n: rs.batuasah || 0, t: '+' + (rs.batuasah || 0) + ' mult', k: 'mult', cap: 30}; break;
+      case 'kristal': v = {n: 15 + 5 * (rs.kristal || 0), t: '+' + (15 + 5 * (rs.kristal || 0)) + ' chip', k: 'chips', cap: 150}; break;
       case 'balok': v = {n: 3 + (run.round || 0), t: '+' + (3 + (run.round || 0)) + ' mult', k: 'mult', cap: 40}; break;
       case 'lilin': v = {n: 2 + 3 * (rs.lilin || 0), t: '+' + (2 + 3 * (rs.lilin || 0)) + ' mult', k: 'mult', cap: 30}; break;
       case 'tunas': v = {n: 2 + 2 * (rs.tunas || 0), t: '+' + (2 + 2 * (rs.tunas || 0)) + ' mult', k: 'mult', cap: 30}; break;
@@ -2579,7 +2645,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   }
   function newRun(){
     tcHide();
-    run = {round: 0, money: 4, relics: [], bosses: shuffle(['junk', 'short', 'nocombo']), cleared: 0,
+    run = {round: 0, money: 4, relics: [], bosses: shuffle(Object.keys(BOSSES)).slice(0, 4), cleared: 0,
            endless: false, deckId: 'biasa', startBest: rbest, skips: 0, levels: {1: 1, 2: 1, 3: 1}, rs: {}, pool: BASES.map(function(){ return 1; }), spile: [], zones: null, swaps: 1, effs: [], adj: 1, levelOffers: [], packs: [], pack: null,
            deck: [], pile: [], blockOffers: [], offers: [], rerolls: 0, last: null, placed: 0, movesLeft: 0, target: 0, boss: null};
     over = false; busy = false; score = 0; streak = 0;
@@ -2623,7 +2689,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
         var it = {kind: k, shape: randomShape()};
         run.deck.push(it); run.pile.push(it);
       });
-      if (pc.boss !== 'rand') run.bosses[(pc.ante - 1) % 3] = pc.boss;
+      if (pc.boss !== 'rand') run.bosses[(pc.ante - 1) % run.bosses.length] = pc.boss;
       updateHUD();
       sfx('buy');
       showBlind();
@@ -2673,9 +2739,9 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     if (run.tut) tutOnBlind();
   }
 
-  function addJunk(){
+  function addJunk(cnt){
     var rc = [0,0,0,0,0,0,0,0], cc = [0,0,0,0,0,0,0,0], put = 0, guard = 0;
-    while (put < 8 && guard++ < 500){
+    while (put < (cnt || 8) && guard++ < 500){
       var r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N), i = r * N + c;
       if (grid[i] !== null || rc[r] >= 2 || cc[c] >= 2) continue;
       grid[i] = 5; rc[r]++; cc[c]++; put++;
@@ -2686,6 +2752,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var b = blindInfo(run.round);
     run.target = b.target; run.movesLeft = b.moves; run.placed = 0; run.nextMoves = 0;
     run.boss = b.kind === 2 && !hasRelic('penakluk') ? b.boss : null;
+    if (run.boss === 'tax') run.money = Math.max(0, run.money - 3);
     grid = [];
     cellRef = [];
     run.clears = 0;
@@ -2694,6 +2761,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     score = 0; streak = 0; busy = false; over = false;
     run.spile = [];
     run.zones = makeZones();
+    if (run.boss === 'nozone') run.zones = null;
     run.swaps = 1;
     var pk = 2 * effCount('perkeo'), pkNames = [];
     while (pk-- > 0 && run.deck.length && run.deck.length < MAX_DECK + 4){
@@ -2719,17 +2787,21 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     setView('board');
     measure();
     if (run.tut) setTimeout(tcShow, 350);
+    else if (run.boss) coraSay('Hati-hati, ' + BOSSES[run.boss].name + '!', 'worry', true);
   }
 
   function rogueResolve(p, L, n, kill, keys){
     run.placed += 1;
     run.movesLeft -= 1;
     streak = n > 0 ? streak + 1 : 0;
+    if (streak >= 4 && n > 0) coraSay('Kombo ×' + streak + '! Mantap!', 'happy');
     if (n > 0) run.clears += 1;
     else run.rs.kereta = 0;
+    if (run.boss === 'rain' && run.placed % 4 === 0) addJunk(2);
     var left = 0, i;
     for (i = 0; i < grid.length; i++) if (grid[i] !== null && !kill[i]) left++;
     var perfect = n > 0 && left === 0;
+    if (perfect) coraSay('Papan bersih! Luar biasa!', 'happy', true);
     var x = {
       chips: keys.length * 10 + (perfect ? 100 : 0),
       mult: n > 0 ? 1 + (n - 1) + (run.boss === 'nocombo' ? 0 : Math.max(0, streak - 1)) + (run.dmult || 0) : 1,
@@ -2737,6 +2809,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       streak: streak, clearNo: run.clears, perfect: perfect,
       flush: 0, rainbow: 0, specials: 0, money: 0, moves: 0, left: left, destroyed: keys.length
     };
+    if (run.boss === 'weak') x.chips = Math.round(x.chips * 0.7);
     if (n > 0){
       var lineList = [];
       L.rows.forEach(function(rr){ var a = []; for (var q = 0; q < N; q++) a.push(grid[rr * N + q]); lineList.push(a); });
@@ -2994,7 +3067,9 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     run.adj = Math.max(0.9, Math.min(1.15, 1 + 0.4 * (effAvg - 0.5)));
     if (hasRelic('penakluk') && b.kind === 2) bonus += 5;
     bonus += run.dgold || 0;
-    var reward = b.reward + left + interest + bonus;
+    if (hasRelic('sewa')) bonus += Math.max(0, MAX_JIMAT - run.relics.length);
+    if (hasRelic('kristal')) run.rs.kristal = (run.rs.kristal || 0) + 1;
+    var reward = (run.boss === 'greedy' ? 0 : b.reward) + left + interest + bonus;
     run.money += reward;
     run.last = {base: b.reward, left: left, interest: interest, bonus: bonus, reward: reward};
     run.cleared += 1;
@@ -3016,6 +3091,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     }
     noteRound(b, done);
     confetti(b.kind === 2 ? 80 : 38);
+    coraSay(b.kind === 2 ? 'Boss tumbang! Keren banget!' : ['Mantap!', 'Target tercapai!', 'Kamu hebat!'][Math.floor(Math.random() * 3)], 'happy', true);
     var wonRun = run;
     setTimeout(function(){
       if (run !== wonRun || mode !== 'rogue') return;
@@ -3026,6 +3102,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
 
   function runLost(reason){
     over = true; busy = true;
+    coraSay('Tidak apa-apa, coba lagi ya!', 'sad', true);
     sfx('over');
     buzz(60);
     var lostRun = run;
@@ -3565,6 +3642,30 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     if (!lob || lob.hidden || !document.getElementById('mcard')){ return; }
     lobbySay(true);
   }
+
+  var ICO = {
+    bars: function(a, b){ return '<rect x="10" y="30" width="11" height="24" rx="3" ~ fill="' + a + '"/><rect x="26" y="18" width="11" height="36" rx="3" ~ fill="' + b + '"/><rect x="42" y="8" width="11" height="46" rx="3" ~ fill="' + a + '"/>'; },
+    dots: function(a, b){ return '<circle cx="19" cy="42" r="10" ~ fill="' + a + '"/><circle cx="45" cy="42" r="10" ~ fill="' + b + '"/><circle cx="32" cy="19" r="10" ~ fill="' + a + '"/>'; },
+    tri: function(a, b){ return '<path d="M32 8L57 54H7Z" ~ fill="' + a + '"/><path d="M32 28L43 47H21Z" ^ fill="' + b + '"/>'; },
+    ring: function(a, b){ return '<circle cx="32" cy="32" r="22" ~ fill="' + a + '"/><circle cx="32" cy="32" r="10" ^ fill="' + b + '"/>'; },
+    plus: function(a, b){ return '<path d="M24 8H40V24H56V40H40V56H24V40H8V24H24Z" ~ fill="' + a + '"/><circle cx="32" cy="32" r="6" ^ fill="' + b + '"/>'; },
+    star: function(a, b){ return '<path d="M32 5L40 24L59 25L44 38L49 57L32 46L15 57L20 38L5 25L24 24Z" ~ fill="' + a + '"/><circle cx="32" cy="32" r="6" ^ fill="' + b + '"/>'; },
+    diamond: function(a, b){ return '<path d="M32 5L58 32L32 59L6 32Z" ~ fill="' + a + '"/><path d="M32 20L44 32L32 44L20 32Z" ^ fill="' + b + '"/>'; },
+    arrows: function(a, b){ return '<path d="M12 30L32 12L52 30" ~ fill="none" stroke-width="10"/><path d="M12 30L32 12L52 30" fill="none" stroke="' + a + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 50L32 32L52 50" ~ fill="none" stroke-width="10"/><path d="M12 50L32 32L52 50" fill="none" stroke="' + b + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'; },
+    stack: function(a, b){ return '<rect x="8" y="40" width="48" height="14" rx="4" ~ fill="' + a + '"/><rect x="14" y="24" width="36" height="14" rx="4" ~ fill="' + b + '"/><rect x="20" y="8" width="24" height="14" rx="4" ~ fill="' + a + '"/>'; },
+    hex: function(a, b){ return '<path d="M32 5L56 18V46L32 59L8 46V18Z" ~ fill="' + a + '"/><circle cx="32" cy="32" r="9" ^ fill="' + b + '"/>'; },
+    wave: function(a, b){ return '<path d="M6 38Q19 10 32 38T58 38" ~ fill="none" stroke-width="11"/><path d="M6 38Q19 10 32 38T58 38" fill="none" stroke="' + a + '" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="38" r="5" ^ fill="' + b + '"/>'; }
+  };
+  [
+    ['pondasi','chip','stack','#4DA3FF','#A8D4FF','+40 / 1 GARIS'], ['lipat','chip','bars','#4DA3FF','#FFD23F','+60 / 2+ GARIS'], ['raksasa','chip','hex','#4DA3FF','#2A1458','+50 / BLOK 5+'],
+    ['imut','chip','dots','#4DA3FF','#FFF3D6','+30 / BLOK 2-'], ['pagar','chip','plus','#4DA3FF','#FFD23F','+25 / BARIS'], ['pewarna','chip','ring','#FF6B9D','#FFD23F','+35 / WARNA'],
+    ['prisma','mult','diamond','#FF5AA5','#4DA3FF','+10 / PELANGI'], ['serial','mult','arrows','#FF5A4A','#FFD23F','+1 / HANCUR'], ['tipis','mult','tri','#FF5A4A','#FFF3D6','+14 / BLOK 3-'],
+    ['kejutan','mult','star','#FF5A4A','#FFD23F','+20 / TERAKHIR'], ['pembersih','mult','ring','#FF8A4A','#FFF3D6','+30 / BERSIH'], ['pasangan','mult','dots','#FF5A4A','#FFD23F','+9 / 2 GARIS'],
+    ['menara','mult','bars','#FF8A4A','#FFF3D6','+9 / KOLOM'], ['jalan','mult','wave','#FF8A4A','#FFD23F','+9 / BARIS'], ['kaya','mult','hex','#FFB347','#FFF3D6','+1 / $5'],
+    ['pasukan','mult','dots','#FF8A4A','#2A1458','+3 / JIMAT'], ['gudang','mult','stack','#FF5A4A','#FFF3D6','+1 / 2 BLOK'], ['dobel','mult','plus','#FF5A4A','#FFF3D6','+20 / 2+2'],
+    ['bank','gold','diamond','#FFD23F','#2A1458','+$3 / BERSIH'], ['sewa','gold','tri','#FFD23F','#2A1458','+$1 / SLOT'], ['batuasah','grow','hex','#B07CFF','#D5B8FF','+1 / TUMBUH'],
+    ['kristal','grow','diamond','#B07CFF','#FFF3D6','+5 / RONDE'], ['jaket','move','stack','#3DDBB0','#FFF3D6','+3 / BOSS'], ['kompas','move','ring','#3DDBB0','#FFF3D6','+2 / KECIL']
+  ].forEach(function(r){ RELIC_ART[r[0]] = {t: r[5], cat: r[1], svg: ICO[r[2]](r[3], r[4])}; });
 
   function relicSvg(id){
     var A = RELIC_ART[id];
@@ -4156,6 +4257,16 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     {id: 'b5', name: 'Pemburu Boss', desc: 'Kalahkan 5 Blind Boss.', cur: function(){ return stat.bosses; }, goal: 5},
     {id: 'b20', name: 'Pembasmi Boss', desc: 'Kalahkan 20 Blind Boss.', cur: function(){ return stat.bosses; }, goal: 20},
     {id: 'd1', name: 'Tantangan Pertama', desc: 'Selesaikan Tantangan Harian (menangkan 3 ronde).', cur: function(){ return stat.done.length; }, goal: 1},
+    {id: 'n_w10', name: 'Juara Tetap', desc: 'Menangkan 10 run.', cur: function(){ return stat.wins; }, goal: 10},
+    {id: 'n_w30', name: 'Legenda Susun', desc: 'Menangkan 30 run.', cur: function(){ return stat.wins; }, goal: 30},
+    {id: 'n_l1000', name: 'Seribu Garis', desc: 'Hancurkan 1000 garis secara total.', cur: function(){ return stat.lines; }, goal: 1000},
+    {id: 'n_q25', name: 'Empat Sekaligus', desc: 'Hancurkan 4 garis sekaligus sebanyak 25 kali.', cur: function(){ return stat.quad; }, goal: 25},
+    {id: 'n_p10', name: 'Bersih-Bersih', desc: 'Bersihkan seluruh papan 10 kali.', cur: function(){ return stat.perfect; }, goal: 10},
+    {id: 'n_b50', name: 'Pemburu Aturan', desc: 'Kalahkan 50 Blind Boss.', cur: function(){ return stat.bosses; }, goal: 50},
+    {id: 'n_m100', name: 'Orang Kaya Baru', desc: 'Punya $100 sekaligus dalam satu run.', cur: function(){ return stat.maxMoney; }, goal: 100},
+    {id: 'n_f25', name: 'Satu Warna', desc: 'Hancurkan 25 garis satu warna.', cur: function(){ return stat.flush; }, goal: 25},
+    {id: 'n_r15', name: 'Pelangi Hidup', desc: 'Hancurkan 15 garis pelangi.', cur: function(){ return stat.rainbow; }, goal: 15},
+    {id: 'n_run100', name: 'Setia', desc: 'Mainkan 100 run.', cur: function(){ return stat.runs; }, goal: 100},
     {id: 'a1', name: 'Percikan Api', desc: 'Menangkan run di Level Api 1 atau lebih.', cur: function(){ return stat.asc; }, goal: 1},
     {id: 'a3', name: 'Membara', desc: 'Menangkan run di Level Api 3 atau lebih.', cur: function(){ return stat.asc; }, goal: 3},
     {id: 'a5', name: 'Inferno', desc: 'Menangkan run di Level Api 5.', cur: function(){ return stat.asc; }, goal: 5},
@@ -4254,7 +4365,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       date: date, mod: mod,
       relic: rel[Math.floor(r() * rel.length)],
       blocks: sshuffle(NORMAL_KINDS, r).slice(0, 2),
-      bosses: sshuffle(['junk', 'short', 'nocombo'], r),
+      bosses: sshuffle(Object.keys(BOSSES), r).slice(0, 4),
       thin: sshuffle(BASES.map(function(b, i){ return i; }), r).slice(0, 10)
     };
   }
