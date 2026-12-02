@@ -1023,6 +1023,19 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
 .tagbox em{font-size:11px;font-style:normal;color:var(--muted)}
 .tagbox span{display:block;font-size:12.5px;line-height:1.3}
 @media (max-height:700px) and (orientation:portrait){.zlegend{display:none}.tagbox{padding:4px 8px;gap:8px}.tagbox b{font-size:12.5px}.tagic{width:30px;height:30px;line-height:24px;font-size:13px}.tagbox span{font-size:11.5px}}
+
+.bl-tg{position:static;display:block;width:34px;height:34px;margin:-1px auto -6px;transform-origin:50% 8%;animation:tagSway 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.bl-tg svg,.tagic svg{display:block;width:100%;height:100%}
+.bl[data-k="1"] .bl-tg{animation-delay:-1.3s}
+@keyframes tagSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.tagic{flex:none;width:52px;height:52px;border:0;border-radius:0;box-shadow:none;background:none;transform-origin:50% 8%;animation:tagSway 3s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.45))}
+.tagbox{position:relative;padding:6px 12px 6px 8px;border:2px solid var(--gold);border-style:solid;border-radius:6px 14px 14px 6px;background:linear-gradient(90deg,rgba(255,210,77,.16),rgba(255,210,77,.04))}
+.tagbox::after{content:"";position:absolute;right:-2px;top:50%;width:8px;height:16px;margin-top:-8px;background:var(--bg,#170C2E);border:2px solid var(--gold);border-right:0;border-radius:10px 0 0 10px}
+.tagpop{display:inline-block;width:18px;height:18px;vertical-align:-5px;margin-right:6px;animation:tagIn .5s cubic-bezier(.2,.9,.3,1.4)}
+.tagpop svg{width:100%;height:100%}
+@keyframes tagIn{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+@media (max-height:700px) and (orientation:portrait){.tagic{width:40px;height:40px}.bl-tg{width:28px;height:28px;margin-bottom:-4px}}
+@media (prefers-reduced-motion:reduce){.bl-tg,.tagic{animation:none}}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -2726,15 +2739,15 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       var ico = ['<circle cx="12" cy="12" r="7" fill="#fff" stroke="#1A0E2E" stroke-width="2.4"/>',
                  '<circle cx="9" cy="12" r="5.5" fill="#fff" stroke="#1A0E2E" stroke-width="2.2"/><circle cx="16" cy="12" r="5.5" fill="#FFE9A8" stroke="#1A0E2E" stroke-width="2.2"/>',
                  '<path d="M4 18L5 7L9.5 12L12 5L14.5 12L19 7L20 18Z" fill="#FFD24D" stroke="#1A0E2E" stroke-width="2" stroke-linejoin="round"/>'][k];
-      var tg = k < 2 && k >= b.kind ? TAGS[tagFor(r0 + k)] : null;
+      var tgid = k < 2 && k >= b.kind ? tagFor(r0 + k) : null, tg = tgid ? {n: TAGS[tgid].n, id: tgid} : null;
       return '<div class="bl ' + st + '" data-k="' + k + '"><div class="bl-name"><svg viewBox="0 0 24 24" aria-hidden="true">' + ico + '</svg>' + ['Kecil', 'Besar', 'Boss'][k] + '</div>' +
         '<div class="bl-goal"><small>Skor min</small><b>' + fmt(info.target) + '</b></div>' +
         '<div class="bl-sub">' + (k === 2 ? BOSSES[info.boss].name : ['Pemanasan', 'Menengah', 'Boss'][k]) + '</div>' +
         '<div class="bl-rew">' + new Array(info.reward + 1).join('<i class="coin"></i>') + '</div>' +
-        '<div class="bl-state">' + label + '</div>' + (tg ? '<i class="bl-tg" style="background:' + tg.c + '" title="' + tg.n + '">' + tg.g + '</i>' : '') + '</div>';
+        '<div class="bl-state">' + label + '</div>' + (tg ? '<span class="bl-tg" title="' + tg.n + '">' + tagSvg(tg.id) + '</span>' : '') + '</div>';
     }).join('');
     panelEl.innerHTML =
-      '<div class="pnl-head"><small>' + (run.tagMsg ? 'Tag diambil · ' + run.tagMsg : 'Ante ' + b.ante + ' · Ronde ' + (run.round + 1)) + '</small><h2>Pilih blind</h2></div>' +
+      '<div class="pnl-head"><small>' + (run.tagMsg ? '<span class="tagpop">' + tagSvg(run.tagId) + '</span>Tag diambil · ' + run.tagMsg : 'Ante ' + b.ante + ' · Ronde ' + (run.round + 1)) + '</small><h2>Pilih blind</h2></div>' +
       '<div class="blinds">' + cardsHtml + '</div>' +
       '<div class="facts"><span>Langkah <b>' + b.moves + '</b></span><span>Hadiah <b>$' + b.reward + '</b> + sisa langkah + bunga</span></div>' +
       '<div class="rule"><b>Boss Ante ' + b.ante + ': ' + boss.name + '.</b> ' + (hasRelic('penakluk') ? 'Ditiadakan oleh Penakluk Boss.' : boss.desc) + '</div>' +
@@ -3272,6 +3285,28 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     ganda:{n:'Tag Ganda', g:'2×', c:'#FFF3D6', d:function(){ return 'Tag berikutnya yang kamu ambil berlaku dua kali.'; }},
     hemat:{n:'Tag Hemat', g:'↺', c:'#9AE66E', d:function(){ return 'Di ronde berikutnya, sisa langkah memberi uang dua kali lipat.'; }}
   };
+  var TAG_ART = {
+    koin: '<ellipse cx="32" cy="45" rx="14" ry="5.5" fill="#E0A800" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 45V39" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="39" rx="14" ry="5.5" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="31" rx="14" ry="5.5" fill="#FFE27A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 31V25" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="32" cy="25" rx="14" ry="5.5" fill="#FFF0A8" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="28" text-anchor="middle" font-size="9" font-weight="900" fill="#1A0E2E" font-family="sans-serif">$</text>',
+    ekonomi: '<circle cx="25" cy="33" r="11" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="40" cy="36" r="11" fill="#FFE27A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="40" y="40" text-anchor="middle" font-size="12" font-weight="900" fill="#1A0E2E" font-family="sans-serif">×2</text><path d="M20 19Q32 11 44 19" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 14L45 19L39 22" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    investasi: '<rect x="16" y="38" width="8" height="10" rx="1.5" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="28" y="30" width="8" height="18" rx="1.5" fill="#FFE27A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="40" y="22" width="8" height="26" rx="1.5" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 30L28 22L36 26L50 14" fill="none" stroke="#2A9D5C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 13H51V21" fill="none" stroke="#2A9D5C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    cepat: '<path d="M14 24L28 34L14 44Z" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 24L44 34L30 44Z" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 52H34M16 17H40" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    jimat: '<path d="M32 13L37.5 27L52 28L41 38L44.5 52L32 44.5L19.5 52L23 38L12 28L26.5 27Z" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="35" r="5" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    langka: '<path d="M20 22H44L52 32L32 54L12 32Z" fill="#FF8FC2" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 32H52M20 22L26 32L32 54L38 32L44 22M26 32L32 22L38 32" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    blok: '<rect x="14" y="30" width="18" height="18" rx="3" fill="#FF8A4A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="32" y="30" width="18" height="18" rx="3" fill="#4DA3FF" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="23" y="13" width="18" height="18" rx="3" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    orbit: '<ellipse cx="32" cy="34" rx="22" ry="8" transform="rotate(-24 32 34)" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="34" r="11" fill="#FF7A5A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 31Q32 27 40 31" fill="none" stroke="#FFD0A8" stroke-width="2.4" stroke-linecap="round"/><circle cx="49" cy="24" r="3.5" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    gudang: '<rect x="13" y="19" width="38" height="30" rx="4" fill="#3A2A6A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="17" y="23" width="10" height="10" rx="2" fill="#4DA3FF" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="29" y="23" width="10" height="10" rx="2" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="17" y="35" width="10" height="10" rx="2" fill="#FF5A4A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="29" y="35" width="10" height="10" rx="2" fill="#3DDBB0" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="41" y="35" width="6" height="10" rx="2" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    langkah: '<path d="M12 50H26V40H38V30H52V20" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 50H26V40H38V30H52V50Z" fill="#3DDBB0" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 22L32 14L40 22" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="45" y="45" text-anchor="middle" font-size="9" font-weight="900" fill="#1A0E2E" font-family="sans-serif">+4</text>',
+    boss: '<path d="M32 12C21 12 15 20 15 29C15 35 18 38 21 40V47H43V40C46 38 49 35 49 29C49 20 43 12 32 12Z" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="25" cy="30" r="5" fill="#1A0E2E"/><circle cx="39" cy="30" r="5" fill="#1A0E2E"/><path d="M32 35L30 39H34Z" fill="#1A0E2E"/><path d="M26 47V42M32 47V42M38 47V42" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>',
+    ganda: '<path d="M13 20H37L44 28L37 36H13Z" fill="#FFE27A" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 32H46L53 40L46 48H22Z" fill="#FFF3D6" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="36" y="44" text-anchor="middle" font-size="11" font-weight="900" fill="#1A0E2E" font-family="sans-serif">2×</text><circle cx="19" cy="28" r="2" fill="#1A0E2E"/>',
+    hemat: '<path d="M45 24A15 15 0 1 0 47 38" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M46 14V25H35" fill="none" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="32" cy="34" r="7" fill="#FFD23F" stroke="#1A0E2E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><text x="32" y="37.5" text-anchor="middle" font-size="9" font-weight="900" fill="#1A0E2E" font-family="sans-serif">$</text>'
+  };
+  function tagSvg(id){
+    var T = TAGS[id];
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="7" r="4.5" fill="none" stroke="#1A0E2E" stroke-width="2.6"/><path d="M32 11V16" stroke="#1A0E2E" stroke-width="2.6"/>' +
+      '<circle cx="32" cy="37" r="25" fill="' + T.c + '" stroke="#1A0E2E" stroke-width="3.2"/><circle cx="32" cy="37" r="20" fill="rgba(255,255,255,.28)"/>' +
+      '<path d="M17 27A19 19 0 0 1 30 17" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>' +
+      '<g transform="translate(0 4) scale(1)">' + TAG_ART[id] + '</g></svg>';
+  }
   function tagFor(round){
     run.tags = run.tags || {};
     if (run.tags[round]) return run.tags[round];
@@ -3327,7 +3362,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   function tagBoxHtml(b){
     var T = TAGS[tagFor(run.round)];
     var dbl = run.dbl && tagFor(run.round) !== 'ganda' ? ' <em>(×2 karena Tag Ganda)</em>' : '';
-    return '<div class="tagbox"><i class="tagic" style="background:' + T.c + '">' + T.g + '</i><div><b>Lewati untuk: ' + T.n + '</b>' + dbl + '<span>' + T.d(b) + '</span></div></div>';
+    return '<div class="tagbox"><span class="tagic">' + tagSvg(tagFor(run.round)) + '</span><div><b>Lewati untuk: ' + T.n + '</b>' + dbl + '<span>' + T.d(b) + '</span></div></div>';
   }
 
   /* melewati blind: ambil Tag */
@@ -3364,6 +3399,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     if (times === 2) run.dbl = false;
     var msgs = [];
     for (var i = 0; i < times; i++){ msgs.push(applyTag(id, b)); }
+    run.tagId = id;
     run.tagMsg = TAGS[id].n + (times === 2 ? ' ×2' : '') + (msgs.join('') ? ': ' + msgs.join(' · ') : '');
     run.skips += 1;
     run.round += 1;
