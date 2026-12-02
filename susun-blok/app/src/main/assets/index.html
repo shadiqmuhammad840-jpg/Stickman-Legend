@@ -977,7 +977,7 @@ html[data-land="1"] .demb svg{width:16px;height:16px}
 .stgrid.two{grid-template-columns:1fr 1fr}
 @media (max-height:700px){html:not([data-land="1"]) .bl .bl-sub{display:none}html:not([data-land="1"]) .bl .bl-state{display:none}html:not([data-land="1"]) .bl{gap:3px}html:not([data-land="1"]) .bl .bl-goal b{font-size:21px}html:not([data-land="1"]) .endban svg{width:38px;height:38px}}
 
-/* V36: maskot Tuan Balok */
+/* V36: Cora */
 .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 .mo2{display:none;transform-box:fill-box;transform-origin:center}
@@ -2324,7 +2324,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELICS.lilin = R_('Lilin Boss', '+2 mult tumbuh tiap boss', 7, 'Memberi +2 mult dan tumbuh +3 mult setiap kali kamu mengalahkan Blind Boss. Tidak ada batas.', function(x){ if (x.n > 0){ x.mult += 2 + 3 * (run.rs.lilin || 0); return true; } });
   RELICS.ransel = R_('Ransel Kecil', '+1 langkah tiap ronde', 6, '+1 langkah di setiap ronde. Tidak punya efek skor, tapi memberi napas tambahan untuk semua jimat lain.', function(){ return false; });
 
-  RELICS.balok = R_('Tuan Balok', '+3 mult, tumbuh tiap ronde', 14, 'Maskot Susun Blok. Memberi +3 mult, ditambah +1 mult untuk setiap ronde yang sudah kamu menangkan di run ini, dan +$1 setiap kali kamu memenangkan ronde. Tumbuh bersamamu tanpa batas.', function(x){ if (x.n > 0){ x.mult += 3 + (run.round || 0); return true; } });
+  RELICS.balok = R_('Cora', '+3 mult, tumbuh tiap ronde', 14, 'Sahabat setia Susun Blok. Memberi +3 mult, ditambah +1 mult untuk setiap ronde yang sudah kamu menangkan di run ini, dan +$1 setiap kali kamu memenangkan ronde. Tumbuh bersamamu tanpa batas.', function(x){ if (x.n > 0){ x.mult += 3 + (run.round || 0); return true; } });
   var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir', 'balok'];
   var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0; });
 
@@ -3516,10 +3516,10 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELIC_ART.lilin = {t: '+3 / BOSS', cat: 'grow', svg: '<rect x="22" y="26" width="20" height="28" rx="4" ~ fill="#FFF3D6"/><path d="M32 8C40 18 40 24 32 24C24 24 24 18 32 8Z" ~ fill="#FF8A4A"/><path d="M32 16V22" ^ fill="none"/>'};
   RELIC_ART.ransel = {t: '+1 LANGKAH', cat: 'move', svg: '<rect x="14" y="20" width="36" height="34" rx="9" ~ fill="#3DDBB0"/><path d="M22 20V14C22 8 42 8 42 14V20" ~ fill="none" stroke-width="7"/><rect x="22" y="36" width="20" height="10" rx="3" ^ fill="#FFF3D6"/>'};
 
-  RELIC_ART.balok = {t: 'MASKOT', cat: 'lgd', svg: '<rect x="17" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="37" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="9" y="13" width="46" height="42" rx="11" ~ fill="#B07CFF"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff" fill-opacity=".28"/><g class="eyes"><circle cx="23" cy="32" r="6" fill="#fff"/><circle cx="41" cy="32" r="6" fill="#fff"/><circle cx="24" cy="33" r="3" fill="#2A1458"/><circle cx="42" cy="33" r="3" fill="#2A1458"/><circle cx="25" cy="32" r="1" fill="#fff"/><circle cx="43" cy="32" r="1" fill="#fff"/></g><ellipse cx="16" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><ellipse cx="48" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><path class="mo" d="M25 43Q32 51 39 43" fill="none" stroke="#2A1458" stroke-width="3" stroke-linecap="round"/><ellipse class="mo2" cx="32" cy="45" rx="5.5" ry="4.5" fill="#2A1458"/>'};
+  RELIC_ART.balok = {t: 'CORA', cat: 'lgd', svg: '<rect x="17" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="37" y="6" width="10" height="10" rx="3" ~ fill="#D5B8FF"/><rect x="9" y="13" width="46" height="42" rx="11" ~ fill="#B07CFF"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff" fill-opacity=".28"/><g class="eyes"><circle cx="23" cy="32" r="6" fill="#fff"/><circle cx="41" cy="32" r="6" fill="#fff"/><circle cx="24" cy="33" r="3" fill="#2A1458"/><circle cx="42" cy="33" r="3" fill="#2A1458"/><circle cx="25" cy="32" r="1" fill="#fff"/><circle cx="43" cy="32" r="1" fill="#fff"/></g><ellipse cx="16" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><ellipse cx="48" cy="43" rx="4" ry="2.6" fill="#FF8FB0" fill-opacity=".85"/><path class="mo" d="M25 43Q32 51 39 43" fill="none" stroke="#2A1458" stroke-width="3" stroke-linecap="round"/><ellipse class="mo2" cx="32" cy="45" rx="5.5" ry="4.5" fill="#2A1458"/>'};
 
   var MASC_LINES = [
-    'Halo! Aku Tuan Balok, maskot Susun Blok.',
+    'Halo, aku Cora! Yuk susun blok bareng.',
     'Hancurkan garis untuk mencetak chip × mult!',
     'Taruh jimat +mult di kiri jimat ×mult ya.',
     'Jangan lupa Tantangan Harian hari ini!',
@@ -3551,7 +3551,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   }
   function lobbyMascot(){
     document.getElementById('heroCards').innerHTML =
-      '<div class="hf mcard" id="mcard" role="button" aria-label="Tuan Balok, ketuk untuk tips" style="--rc:#FFD24D;--k:1">' + relicArt('balok') + '</div>' +
+      '<div class="hf mcard" id="mcard" role="button" aria-label="Cora, ketuk untuk tips" style="--rc:#FFD24D;--k:1">' + relicArt('balok') + '</div>' +
       '<div class="mbub"><span id="mbub"></span></div>';
     var card = document.getElementById('mcard');
     card.addEventListener('click', function(){ sfx('pick'); lobbySay(true); if (mascotTimer) clearInterval(mascotTimer); mascotTimer = setInterval(autoSay, 6500); });
@@ -5048,7 +5048,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     tutFinishAll();
     setBg('win');
     panelEl.innerHTML =
-      '<div class="endban win">' + mascotAv('') + '<div class="pnl-head"><small>Tuan Balok berkata</small><h2>Tutorial selesai!</h2></div></div>' +
+      '<div class="endban win">' + mascotAv('') + '<div class="pnl-head"><small>Cora berkata</small><h2>Tutorial selesai!</h2></div></div>' +
       '<div class="sum"><b>Kamu sudah bisa:</b> menyusun blok dan menghancurkan garis, membaca skor CHIP × MULT, membangun kombo, dan membeli jimat di toko.</div>' +
       '<div class="note">Di run sungguhan ada 12 ronde dan kamu bisa kalah kalau langkah habis atau papan penuh. Pilih deck, kumpulkan jimat, dan tembus Boss!</div>' +
       '<div class="prow"><button class="btn ghost" type="button" data-act="tutlobby">Ke lobi</button><button class="btn go" type="button" data-act="tutgo">Mulai run sungguhan</button></div>';
