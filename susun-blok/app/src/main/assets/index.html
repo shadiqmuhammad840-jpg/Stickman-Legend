@@ -1013,6 +1013,16 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
 .mav.sad .mo{d:path("M25 50Q32 41 39 50")}
 .mav.worry .mo{d:path("M25 47Q32 43 39 47")}
 .mav.sad .eyes,.mav.worry .eyes{transform:translateY(1px)}
+
+.bl{position:relative}
+.bl-tg{position:static;align-self:center;margin-top:-2px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);color:#2A1458;font:700 11px/18px var(--display),system-ui;font-style:normal;text-align:center;z-index:2}
+.tagbox{display:flex;gap:10px;align-items:center;padding:7px 10px;border:2px dashed var(--gold);border-radius:12px;background:rgba(255,210,77,.08)}
+.tagic{flex:none;width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 2px 0 var(--ink);color:#2A1458;font:700 15px/30px var(--display),system-ui;font-style:normal;text-align:center}
+.pnl-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tagbox b{display:block;font-size:13.5px;color:var(--gold)}
+.tagbox em{font-size:11px;font-style:normal;color:var(--muted)}
+.tagbox span{display:block;font-size:12.5px;line-height:1.3}
+@media (max-height:700px) and (orientation:portrait){.zlegend{display:none}.tagbox{padding:4px 8px;gap:8px}.tagbox b{font-size:12.5px}.tagic{width:30px;height:30px;line-height:24px;font-size:13px}.tagbox span{font-size:11.5px}}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -2716,14 +2726,15 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       var ico = ['<circle cx="12" cy="12" r="7" fill="#fff" stroke="#1A0E2E" stroke-width="2.4"/>',
                  '<circle cx="9" cy="12" r="5.5" fill="#fff" stroke="#1A0E2E" stroke-width="2.2"/><circle cx="16" cy="12" r="5.5" fill="#FFE9A8" stroke="#1A0E2E" stroke-width="2.2"/>',
                  '<path d="M4 18L5 7L9.5 12L12 5L14.5 12L19 7L20 18Z" fill="#FFD24D" stroke="#1A0E2E" stroke-width="2" stroke-linejoin="round"/>'][k];
+      var tg = k < 2 && k >= b.kind ? TAGS[tagFor(r0 + k)] : null;
       return '<div class="bl ' + st + '" data-k="' + k + '"><div class="bl-name"><svg viewBox="0 0 24 24" aria-hidden="true">' + ico + '</svg>' + ['Kecil', 'Besar', 'Boss'][k] + '</div>' +
         '<div class="bl-goal"><small>Skor min</small><b>' + fmt(info.target) + '</b></div>' +
         '<div class="bl-sub">' + (k === 2 ? BOSSES[info.boss].name : ['Pemanasan', 'Menengah', 'Boss'][k]) + '</div>' +
         '<div class="bl-rew">' + new Array(info.reward + 1).join('<i class="coin"></i>') + '</div>' +
-        '<div class="bl-state">' + label + '</div></div>';
+        '<div class="bl-state">' + label + '</div>' + (tg ? '<i class="bl-tg" style="background:' + tg.c + '" title="' + tg.n + '">' + tg.g + '</i>' : '') + '</div>';
     }).join('');
     panelEl.innerHTML =
-      '<div class="pnl-head"><small>Ante ' + b.ante + ' · Ronde ' + (run.round + 1) + '</small><h2>Pilih blind</h2></div>' +
+      '<div class="pnl-head"><small>' + (run.tagMsg ? 'Tag diambil · ' + run.tagMsg : 'Ante ' + b.ante + ' · Ronde ' + (run.round + 1)) + '</small><h2>Pilih blind</h2></div>' +
       '<div class="blinds">' + cardsHtml + '</div>' +
       '<div class="facts"><span>Langkah <b>' + b.moves + '</b></span><span>Hadiah <b>$' + b.reward + '</b> + sisa langkah + bunga</span></div>' +
       '<div class="rule"><b>Boss Ante ' + b.ante + ': ' + boss.name + '.</b> ' + (hasRelic('penakluk') ? 'Ditiadakan oleh Penakluk Boss.' : boss.desc) + '</div>' +
@@ -2731,9 +2742,10 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       (run.daily ? '<div class="note">Harian · <b>' + dailyMod(run.daily.mod).name + '</b>: ' + dailyMod(run.daily.mod).desc + '</div>' : '') +
       (Math.abs(run.adj - 1) >= 0.02 ? '<div class="note">Kesulitan menyesuaikan: target ×' + run.adj.toFixed(2) + (run.adj > 1 ? ' karena ronde lalu terasa mudah.' : ' karena ronde lalu cukup berat.') + '</div>' : '') +
       '<div class="own"><div class="rowlab">Jimatmu · ' + run.relics.length + '/' + MAX_JIMAT + '</div><div class="jimat">' + chipsHtml(false) + '</div></div>' +
-      (b.kind < 2 ? '<div class="note">Lewati blind ini untuk memilih <b>1 dari 3 hadiah pintas</b> (uang, jimat, blok, level, langkah, atau bentuk). Tanpa hadiah ronde dan tanpa toko.</div>' : '') +
-      '<div class="prow">' + (b.kind < 2 ? '<button class="btn ghost" type="button" data-act="skip">Lewati · hadiah</button>' : '') +
+      (b.kind < 2 ? tagBoxHtml(b) : '') +
+      '<div class="prow">' + (b.kind < 2 ? '<button class="btn ghost" type="button" data-act="skip">Lewati · ambil Tag</button>' : '') +
       '<button class="btn go" type="button" data-act="start">Mulai ronde</button></div>';
+    run.tagMsg = null;
     setView('panel');
     maybeTut('blind');
     if (run.tut) tutOnBlind();
@@ -3069,6 +3081,8 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     bonus += run.dgold || 0;
     if (hasRelic('sewa')) bonus += Math.max(0, MAX_JIMAT - run.relics.length);
     if (hasRelic('kristal')) run.rs.kristal = (run.rs.kristal || 0) + 1;
+    if (b.kind === 2 && run.tagInvest){ bonus += run.tagInvest; run.tagInvest = 0; }
+    if (run.tagLeft){ bonus += left; run.tagLeft = false; }
     var reward = (run.boss === 'greedy' ? 0 : b.reward) + left + interest + bonus;
     run.money += reward;
     run.last = {base: b.reward, left: left, interest: interest, bonus: bonus, reward: reward};
@@ -3241,7 +3255,82 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     showBlind();
   }
 
-  /* melewati blind: pilih 1 dari 3 hadiah pintas */
+
+  /* V39: Tag lewati-blind ala Balatro: tiap blind punya Tag yang kelihatan sebelum dilewati */
+  var TAGS = {
+    koin:{n:'Tag Koin', g:'$', c:'#FFD23F', d:function(b){ return '+$' + (7 + 2 * b.ante) + ' langsung.'; }},
+    ekonomi:{n:'Tag Ekonomi', g:'×2', c:'#3DDBB0', d:function(){ return 'Gandakan uangmu sekarang (maksimal +$20).'; }},
+    investasi:{n:'Tag Investasi', g:'%', c:'#FFB347', d:function(b){ return '+$' + (12 + 2 * b.ante) + ' saat kamu mengalahkan Blind Boss berikutnya.'; }},
+    cepat:{n:'Tag Kilat', g:'»', c:'#4DA3FF', d:function(){ return '+$4 untuk setiap blind yang sudah kamu lewati di run ini.'; }},
+    jimat:{n:'Tag Jimat', g:'★', c:'#B07CFF', d:function(){ return 'Jimat gratis (harga ≤ $6). Slot penuh: jadi $6.'; }},
+    langka:{n:'Tag Langka', g:'◆', c:'#FF5AA5', d:function(){ return 'Jimat langka gratis (harga $7 ke atas). Slot penuh: jadi $10.'; }},
+    blok:{n:'Tag Blok', g:'■', c:'#FF8A4A', d:function(){ return '2 blok khusus acak masuk deck. Deck penuh: +$3 per blok.'; }},
+    orbit:{n:'Tag Orbit', g:'↑', c:'#FF5A4A', d:function(){ return 'Satu jenis garis acak naik 2 level sekaligus.'; }},
+    gudang:{n:'Tag Gudang', g:'▦', c:'#7AD7FF', d:function(){ return '2 bentuk acak masuk gudang bentuk.'; }},
+    langkah:{n:'Tag Langkah', g:'+4', c:'#3DDBB0', d:function(){ return '+4 langkah di ronde yang kamu mainkan berikutnya.'; }},
+    boss:{n:'Tag Boss', g:'☠', c:'#C23B5A', d:function(){ return 'Aturan Boss di Ante ini diganti dengan aturan acak lain.'; }},
+    ganda:{n:'Tag Ganda', g:'2×', c:'#FFF3D6', d:function(){ return 'Tag berikutnya yang kamu ambil berlaku dua kali.'; }},
+    hemat:{n:'Tag Hemat', g:'↺', c:'#9AE66E', d:function(){ return 'Di ronde berikutnya, sisa langkah memberi uang dua kali lipat.'; }}
+  };
+  function tagFor(round){
+    run.tags = run.tags || {};
+    if (run.tags[round]) return run.tags[round];
+    var b = blindInfo(round), r0 = (b.ante - 1) * 3, other = run.tags[r0 + (b.kind === 0 ? 1 : 0)];
+    var ids = Object.keys(TAGS).filter(function(id){ return id !== other && !(id === 'langka' && b.ante < 2); });
+    var id = ids[Math.floor(Math.random() * ids.length)];
+    run.tags[round] = id;
+    return id;
+  }
+  function applyTag(id, b){
+    var msg = '';
+    switch (id){
+      case 'koin': run.money += 7 + 2 * b.ante; msg = '+$' + (7 + 2 * b.ante); break;
+      case 'ekonomi': var g = Math.min(20, run.money); run.money += g; msg = '+$' + g; break;
+      case 'investasi': run.tagInvest = (run.tagInvest || 0) + 12 + 2 * b.ante; msg = '+$' + (12 + 2 * b.ante) + ' di Boss'; break;
+      case 'cepat': run.money += 4 * (run.skips + 1); msg = '+$' + 4 * (run.skips + 1); break;
+      case 'jimat': case 'langka':
+        var lo = id === 'jimat' ? 0 : 7, hi = id === 'jimat' ? 6 : 99;
+        var pool = RELIC_IDS.filter(function(r){ var pr = RELICS[r].price; return run.relics.indexOf(r) < 0 && !RELICS[r].copy && LEGEND_RELICS.indexOf(r) < 0 && pr >= lo && pr <= hi; });
+        if (run.relics.length < MAX_JIMAT && pool.length){
+          var rid = pool[Math.floor(Math.random() * pool.length)];
+          run.relics.push(rid); markSeen('r', rid); msg = RELICS[rid].name;
+        } else { var cc = id === 'jimat' ? 6 : 10; run.money += cc; msg = '+$' + cc; }
+        break;
+      case 'blok':
+        var got = [];
+        for (var q = 0; q < 2; q++){
+          if (run.deck.length < MAX_DECK){
+            var bk = NORMAL_KINDS[Math.floor(Math.random() * NORMAL_KINDS.length)];
+            var it = {kind: bk, shape: randomShape()}; run.deck.push(it); run.pile.push(it); markSeen('b', bk); got.push(SPECIALS[bk].name);
+          } else { run.money += 3; got.push('$3'); }
+        }
+        msg = got.join(' + '); break;
+      case 'orbit': var lc = 1 + Math.floor(Math.random() * 3); run.levels[lc] += 2; msg = LEVEL_NAME[lc] + ' → Lv.' + run.levels[lc]; break;
+      case 'gudang':
+        var n2 = 0, gd = 0;
+        while (n2 < 2 && gd++ < 60 && poolTotal() < POOL_MAX){
+          var ix = Math.floor(Math.random() * run.pool.length);
+          if (run.pool[ix] < 4){ run.pool[ix] += 1; n2++; }
+        }
+        msg = '+' + n2 + ' bentuk'; break;
+      case 'langkah': run.nextMoves = (run.nextMoves || 0) + 4; msg = '+4 langkah'; break;
+      case 'boss':
+        var idx = (b.ante - 1) % run.bosses.length;
+        var cand = Object.keys(BOSSES).filter(function(k){ return run.bosses.indexOf(k) < 0; });
+        if (cand.length){ run.bosses[idx] = cand[Math.floor(Math.random() * cand.length)]; msg = BOSSES[run.bosses[idx]].name; }
+        break;
+      case 'ganda': run.dbl = true; msg = 'Tag berikutnya ×2'; break;
+      case 'hemat': run.tagLeft = true; msg = 'sisa langkah ×2'; break;
+    }
+    return msg;
+  }
+  function tagBoxHtml(b){
+    var T = TAGS[tagFor(run.round)];
+    var dbl = run.dbl && tagFor(run.round) !== 'ganda' ? ' <em>(×2 karena Tag Ganda)</em>' : '';
+    return '<div class="tagbox"><i class="tagic" style="background:' + T.c + '">' + T.g + '</i><div><b>Lewati untuk: ' + T.n + '</b>' + dbl + '<span>' + T.d(b) + '</span></div></div>';
+  }
+
+  /* melewati blind: ambil Tag */
   function rollSkipOpts(b){
     var big = b.kind === 1, cnt = Math.min(2, Math.floor((b.ante - 1) / 2));
     var opts = [];
@@ -3271,16 +3360,16 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   function skipBlind(){
     var b = blindInfo(run.round);
     if (b.kind >= 2){ sfx('bad'); return; }
-    run.skipOpts = rollSkipOpts(b);
-    panelEl.innerHTML =
-      '<div class="pnl-head"><small>Lewati Blind ' + ['Kecil', 'Besar'][b.kind] + '</small><h2>Pilih hadiah pintas</h2></div>' +
-      '<div class="skp">' + run.skipOpts.map(function(o, i){
-        return '<button class="skopt" type="button" data-act="skippick" data-i="' + i + '"><b>' + o.t + '</b><span>' + o.d + '</span></button>';
-      }).join('') + '</div>' +
-      '<div class="note">Melewati blind berarti tanpa hadiah ronde dan tanpa toko. Blind Boss tidak bisa dilewati.</div>' +
-      '<div class="prow"><button class="btn ghost" type="button" data-act="skipback">Kembali</button></div>';
-    setView('panel');
-    sfx('pick');
+    var id = tagFor(run.round), times = run.dbl && id !== 'ganda' ? 2 : 1;
+    if (times === 2) run.dbl = false;
+    var msgs = [];
+    for (var i = 0; i < times; i++){ msgs.push(applyTag(id, b)); }
+    run.tagMsg = TAGS[id].n + (times === 2 ? ' ×2' : '') + (msgs.join('') ? ': ' + msgs.join(' · ') : '');
+    run.skips += 1;
+    run.round += 1;
+    noteOwn();
+    sfx('buy'); buzz(30);
+    showBlind();
   }
 
   function skipPick(i){
@@ -4432,7 +4521,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       'Skor satu penghancuran = chip × mult. Chip: 10 per kotak yang hancur (+100 kalau papan jadi kosong). Mult: 1 + (jumlah garis − 1) + (kombo beruntun − 1).']},
     {t: 'Blind, Ante, dan Boss', d: [
       'Satu run terdiri dari 12 ronde dalam 4 Ante. Tiap Ante punya Blind Kecil, Besar, dan Boss. Capai target skor sebelum langkah habis (15 langkah per ronde).',
-      'Boss membawa aturan khusus: papan berpuing (8 kotak abu-abu), langkah dikurangi 3, atau bonus kombo dimatikan. Blind Kecil dan Besar boleh dilewati demi satu dari tiga hadiah pintas (uang, jimat gratis, blok, kartu level, langkah cadangan, atau bentuk baru), tapi kamu tidak mendapat toko dan hadiah ronde.']},
+      'Boss membawa aturan khusus: papan berpuing (8 kotak abu-abu), langkah dikurangi 3, atau bonus kombo dimatikan. Blind Kecil dan Besar boleh dilewati demi satu dari tiga Tag hadiah (uang, jimat gratis, blok, kartu level, langkah cadangan, atau bentuk baru), tapi kamu tidak mendapat toko dan hadiah ronde.']},
     {t: 'Uang dan bunga', d: [
       'Hadiah ronde = dasar ($3, $4, atau $5) + $1 untuk setiap sisa langkah + bunga $1 untuk setiap $5 yang kamu simpan (maksimal $5).',
       'Acak ulang toko berharga $2 dan naik $1 setiap kali dipakai di toko yang sama.']},
@@ -4954,7 +5043,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   function tutSteps(key){
     var ro = mode === 'rogue', a;
     if (key === 'deck') return [{t: 'Pilih deck awal', x: 'Deck memberi bonus di awal run. Kalau baru belajar, pilih Deck Biasa. Deck lain terbuka saat rekor rondemu naik.', sel: '.dgrid'}];
-    if (key === 'blind') return [{t: 'Blind', x: 'Satu Ante berisi tiga Blind: Kecil, Besar, dan Boss. Blind Kecil dan Besar boleh dilewati untuk hadiah pintas. Boss punya aturan khusus dan tidak bisa dilewati.', sel: '#panel'}];
+    if (key === 'blind') return [{t: 'Blind', x: 'Satu Ante berisi tiga Blind: Kecil, Besar, dan Boss. Blind Kecil dan Besar boleh dilewati untuk Tag hadiah. Boss punya aturan khusus dan tidak bisa dilewati.', sel: '#panel'}];
     if (key === 'shop') return [
       {t: 'Selamat, kamu menang!', x: 'Ini toko. Ada 4 tab: Jimat & Blok, Paket, Milikku (barang yang sudah kamu punya), dan Gudang bentuk.', sel: '.stabs'},
       {t: 'Beli barang', x: 'Ketuk kartu untuk melihat infonya, lalu tekan Beli di bawah. Makin langka sebuah jimat, makin mahal dan makin jarang muncul.', sel: '#tabbody'},
@@ -5148,7 +5237,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     else if (T.s === 'free1' || T.s === 'free2'){ T.s = 'free'; tcHide(); }
   }
   function tutOnBlind(){
-    panelEl.querySelectorAll('[data-act="skip"], .note, .rule, .zlegend').forEach(function(n){ n.remove(); });
+    panelEl.querySelectorAll('[data-act="skip"], .note, .rule, .zlegend, .tagbox').forEach(function(n){ n.remove(); });
     tutSet(run.round === 0 ? 'blind0' : 'blind1');
   }
   function tutOnShop(){
