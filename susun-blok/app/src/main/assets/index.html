@@ -1069,6 +1069,27 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
 @keyframes xshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
 html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
 @media (prefers-reduced-motion:reduce){.jm.firex,.app.xshake,.rsp{animation:none}.rpop{animation:none;opacity:1}}
+
+/* V48 edisi jimat + voucher */
+.edtag{font-style:normal;font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:4px;color:#1A0E2E;vertical-align:1px;white-space:nowrap}
+.edtag.e-foil{background:#7FC1FF}.edtag.e-holo{background:linear-gradient(90deg,#FF8FD0,#8FE8FF)}.edtag.e-poly{background:linear-gradient(90deg,#FF7A7A,#FFE27A,#7AFFB0,#7AA8FF,#E07AFF)}.edtag.e-neg{background:#1A0E2E;color:#fff;box-shadow:0 0 0 1px #fff}
+.cardx,.jm{position:relative}
+.ed-foil,.ed-holo,.ed-poly,.ed-neg{overflow:hidden}
+.ed-foil::after,.ed-holo::after,.ed-poly::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);background-size:260% 100%;animation:edshine 2.8s linear infinite;mix-blend-mode:overlay;border-radius:inherit}
+@keyframes edshine{0%{background-position:160% 0}100%{background-position:-60% 0}}
+.ed-foil{box-shadow:0 0 0 2px #7FC1FF,0 0 12px rgba(127,193,255,.8)!important}
+.ed-holo{box-shadow:0 0 0 2px #FF8FD0,0 0 12px rgba(143,232,255,.8)!important}
+.ed-holo::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,143,208,.28),rgba(143,232,255,.28));border-radius:inherit}
+.ed-poly{box-shadow:0 0 0 2px #FFE27A,0 0 14px rgba(255,122,122,.8)!important;animation:edpoly 3s linear infinite}
+@keyframes edpoly{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+.ed-neg{background:#0B0716!important;color:#EDE6FF!important;box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.55)!important}
+.ed-neg *{color:#EDE6FF}
+.ed-neg .cx-art,.ed-neg .ico{filter:invert(1) hue-rotate(180deg)}
+html[data-calm="1"] :is(.ed-foil,.ed-holo,.ed-poly)::after{animation:none}
+html[data-calm="1"] .ed-poly{animation:none}
+@media (prefers-reduced-motion:reduce){.ed-foil::after,.ed-holo::after,.ed-poly::after,.ed-poly{animation:none}}
+.cardx.xs .edtag,.jm .edtag{position:absolute;top:1px;right:1px;margin:0;font-size:8px;padding:0 3px;z-index:2}
+.cardx.xs.ed-foil,.cardx.xs.ed-holo,.cardx.xs.ed-poly,.cardx.xs.ed-neg{overflow:visible}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -2143,14 +2164,68 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
   function shapeDel(q){ return Math.max(1, Math.floor(shapeAdd(q) / 2)); }
   var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 999, MAX_COPIES = 999;
   function slotRelicN(){ return run && run.relics ? run.relics.filter(function(id){ return SLOT_BONUS[id]; }).length : 0; }
-  function usedSlots(){ return run && run.relics ? run.relics.length - slotRelicN() : 0; }
-  function slotMax(){ return MAX_JIMAT + Math.min(SLOT_CAP, slotRelicN()); }
+  var ED = {
+    foil: {n: 'Foil', price: 2, short: '+40 chip', desc: 'Edisi Foil: +40 chip setiap kali jimat ini aktif.'},
+    holo: {n: 'Holo', price: 3, short: '+6 mult', desc: 'Edisi Holo: +6 mult setiap kali jimat ini aktif.'},
+    poly: {n: 'Polychrome', price: 5, short: '×1.4 mult', desc: 'Edisi Polychrome: mult ×1,4 setiap kali jimat ini aktif.'},
+    neg: {n: 'Negatif', price: 6, short: '+1 slot', desc: 'Edisi Negatif: memberi +1 slot jimat dan tidak memakan slot.'}
+  };
+  function fixEds(){ if (!run.eds) run.eds = []; while (run.eds.length < run.relics.length) run.eds.push(null); run.eds.length = run.relics.length; }
+  function edOf(i){ return run && run.eds && run.eds[i] ? run.eds[i] : null; }
+  function edLabel(ed){ return ed ? ' <em class="edtag e-' + ed + '">' + ED[ed].n + '</em>' : ''; }
+  function rollEd(){
+    if (!run || run.tut) return null;
+    var ante = blindInfo(run.round).ante, r = Math.random(), k = Math.min(1.8, 1 + 0.12 * (ante - 1));
+    if (r < 0.03 * k) return 'neg';
+    if (r < 0.07 * k) return 'poly';
+    if (r < 0.13 * k) return 'holo';
+    if (r < 0.21 * k) return 'foil';
+    return null;
+  }
+  function freeN(){ return run && run.relics ? run.relics.filter(function(id, i){ return SLOT_BONUS[id] || edOf(i) === 'neg'; }).length : 0; }
+  function usedSlots(){ return run && run.relics ? run.relics.length - freeN() : 0; }
+  function slotMax(){ return MAX_JIMAT + Math.min(SLOT_CAP, freeN()); }
   function ownN(id){ return run && run.relics ? run.relics.filter(function(r){ return r === id; }).length : 0; }
-  function canHave(id){ return ownN(id) < MAX_COPIES && !(SLOT_BONUS[id] && slotRelicN() >= SLOT_CAP); }
-  function blockMsg(id){
-    if (SLOT_BONUS[id]) return '';
+  function canHave(id){ return ownN(id) < MAX_COPIES; }
+  function blockMsg(id, ed){
+    if (SLOT_BONUS[id] || ed === 'neg') return '';
     if (usedSlots() >= slotMax()) return 'Slot penuh';
     return '';
+  }
+  function relicPrice(id, ed){ return RELICS[id].price + (ed ? ED[ed].price : 0); }
+  function canRemove(i){
+    var id = run.relics[i], ed = edOf(i);
+    if (!(SLOT_BONUS[id] || ed === 'neg')) return true;
+    var rr = run.relics.splice(i, 1)[0], ee = run.eds.splice(i, 1)[0];
+    var ok = usedSlots() <= slotMax();
+    run.relics.splice(i, 0, rr); run.eds.splice(i, 0, ee);
+    return ok;
+  }
+  var VCH = {
+    langkah: {n: 'Tas Pinggang', short: '+1 langkah/ronde', desc: 'Permanen di run ini: +1 langkah di setiap ronde.'},
+    bunga: {n: 'Rekening Emas', short: 'bunga maks $10', desc: 'Permanen di run ini: bunga uang naik dari maksimal $5 menjadi $10.'},
+    kombo: {n: 'Pita Kombo', short: '+1 mult/kombo', desc: 'Permanen di run ini: setiap tingkat kombo di atas ×1 memberi tambahan +1 mult.'},
+    target: {n: 'Kacamata Tajam', short: 'target −7%', desc: 'Permanen di run ini: semua target skor turun 7%.'},
+    hadiah: {n: 'Gaji Tetap', short: '+$2/ronde', desc: 'Permanen di run ini: +$2 setiap kali kamu memenangkan ronde.'},
+    diskon: {n: 'Kartu Member', short: 'kocok −$1', desc: 'Permanen di run ini: biaya kocok ulang toko turun $1.'}
+  };
+  function vch(id){ return !!(run && run.vch && run.vch[id]); }
+  function pickVoucher(){
+    if (run.tut) return null;
+    var left = Object.keys(VCH).filter(function(k){ return !vch(k); });
+    return left.length ? left[Math.floor(Math.random() * left.length)] : null;
+  }
+  var VCH_PRICE = 8;
+  function rerollCost(){ return (run.deckId === 'penjudi' && run.rerolls === 0) ? 0 : Math.max(0, 2 + run.rerolls - (vch('diskon') ? 1 : 0)); }
+  function buyVoucher(){
+    var id = run.voucher;
+    if (!id || run.money < VCH_PRICE){ sfx('bad'); return; }
+    run.money -= VCH_PRICE;
+    run.vch = run.vch || {};
+    run.vch[id] = 1;
+    run.voucher = null;
+    sfx('perfect'); buzz(30);
+    showShop();
   }
   function poolTotal(){ return run.pool.reduce(function(a, n){ return a + n; }, 0); }
   function drawBase(){
@@ -2708,10 +2783,12 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     var target = Math.round(raw * (run.adj || 1) * (run.dmul || 1) * aT / 10) * 10;
     var boss = run.bosses[(ante - 1) % run.bosses.length];
     if (kind === 2 && boss === 'wide' && !hasRelic('penakluk')) target = Math.round(target * 1.25 / 10) * 10;
+    if (vch('target')) target = Math.round(target * 0.93 / 10) * 10;
     var moves = BASE_MOVES + (2 * effCount('sabar')) + (run.dmoves || 0) + (run.nextMoves || 0) + (kind === 2 && boss === 'short' && !hasRelic('penakluk') ? -3 : 0) + (run.deckId === 'untung' ? -2 : 0) + (run.deckId === 'duet' ? -1 : 0);
     moves += (hasRelic('ransel') ? 1 : 0) - (aL >= 2 ? 1 : 0);
     if (kind === 2 && boss === 'wide' && !hasRelic('penakluk')) moves += 2;
     if (kind === 2 && hasRelic('jaket')) moves += 3;
+    if (vch('langkah')) moves += 1;
     if (kind === 0 && hasRelic('kompas')) moves += 2;
     if (run.tut){ target = r === 0 ? 120 : 200; moves = r === 0 ? 10 : 14; }
     return {ante: ante, kind: kind, name: ['Blind Kecil', 'Blind Besar', 'Blind Boss'][kind],
@@ -2774,12 +2851,12 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
   function chipsHtml(sell){
     if (!run.relics.length) return '<div class="empty">Belum ada jimat.</div>';
     return run.relics.map(function(id, i){
-      var R = RELICS[id];
+      var R = RELICS[id], ced = edOf(i), ecl = ced ? ' ed-' + ced : '';
       if (sell){
-        return '<button type="button" class="jm" data-act="sell" data-i="' + i + '"><b><span class="ico">' + relicSvg(id) + '</span>' + R.name + '</b><i>' + R.short +
-               '</i><i>Jual +$' + Math.floor(R.price / 2) + '</i>' + liveHtml(id, i) + '</button>';
+        return '<button type="button" class="jm' + ecl + '" data-act="sell" data-i="' + i + '"><b><span class="ico">' + relicSvg(id) + '</span>' + R.name + '</b><i>' + R.short +
+               '</i><i>Jual +$' + Math.floor(relicPrice(id, ced) / 2) + '</i>' + liveHtml(id, i) + '</button>';
       }
-      return '<span class="jm" data-ri="' + i + '" data-id="' + id + '"><b><span class="ico">' + relicSvg(id) + '</span>' + R.name + '</b><i>' + R.short + '</i>' + liveHtml(id, i) + '</span>';
+      return '<span class="jm' + ecl + '" data-ri="' + i + '" data-id="' + id + '"><b><span class="ico">' + relicSvg(id) + '</span>' + R.name + '</b><i>' + R.short + (ced ? ' · ' + ED[ced].short : '') + '</i>' + liveHtml(id, i) + '</span>';
     }).join('');
   }
 
@@ -3074,6 +3151,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     };
     if (run.boss === 'weak') x.chips = Math.round(x.chips * 0.7);
     if (run.boss === 'dull') x.mult = Math.max(1, x.mult - 2);
+    if (vch('kombo') && streak >= 2) x.mult += streak - 1;
     if (run.boss === 'drain' && n > 0) run.money = Math.max(0, run.money - 1);
     if (n > 0){
       var lineList = [];
@@ -3189,17 +3267,28 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
       x.money = run.money;
       x.moves = run.movesLeft;
       x.fired = fired;
+      fixEds();
       run.relics.forEach(function(id, ri){
-        var R = RELICS[id], reps = 1 + retrigFor(ri);
+        var R = RELICS[id], reps = 1 + retrigFor(ri), ed = edOf(ri);
         for (var rp = 0; rp < reps; rp++){
           x.cnote = null;
           var c0 = x.chips, m0 = x.mult, mo0 = run.money;
-          if (R.apply && R.apply(x, ri)){
+          var ok = R.apply && R.apply(x, ri);
+          if (ok){
             if (fired.indexOf(id) < 0) fired.push(id);
             var isX = /×/.test(R.short) && !/^\+/.test(R.short) && x.mult > m0;
             steps.push({chips: x.chips, mult: x.mult, note: R.name + (rp > 0 ? ' (ulang) ' : '') + (x.cnote ? ' → ' + x.cnote : ' · ' + R.short), id: id, ri: ri,
               pop: {c: Math.round(x.chips - c0), m: x.mult - m0, x: isX ? x.mult / m0 : 0, g: run.money - mo0, again: rp > 0}});
-          } else break;
+          }
+          var edOn = x.n > 0 && (ed === 'foil' || ed === 'holo' || ed === 'poly');
+          if (edOn){
+            var c1 = x.chips;
+            if (ed === 'foil') x.chips += 40; else if (ed === 'holo') x.mult += 6; else x.mult *= 1.4;
+            if (fired.indexOf(id) < 0) fired.push(id);
+            steps.push({chips: x.chips, mult: x.mult, note: 'Edisi ' + ED[ed].n + ' · ' + ED[ed].short, id: id, ri: ri,
+              pop: {c: Math.round(x.chips - c1), m: ed === 'holo' ? 6 : 0, x: ed === 'poly' ? 1.4 : 0, g: 0, again: false}});
+          }
+          if (!ok && !edOn) break;
         }
       });
       activeCombos().forEach(function(c){
@@ -3330,7 +3419,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     if (run.tut) tcHide();
     var b = blindInfo(run.round);
     var left = Math.max(0, run.movesLeft);
-    var interest = run.boss === 'nointerest' ? 0 : Math.min(5, Math.floor(run.money / 5));
+    var interest = run.boss === 'nointerest' ? 0 : Math.min(vch('bunga') ? 10 : 5, Math.floor(run.money / 5));
     var bonus = 3 * effCount('tabungan');
     if (hasRelic('jampasir')) run.rs.jam = (run.rs.jam || 0) + 1;
     if (hasRelic('tunas')) run.rs.tunas = (run.rs.tunas || 0) + 1;
@@ -3345,6 +3434,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     if (hasRelic('penakluk') && b.kind === 2) bonus += 5;
     bonus += run.dgold || 0;
     bonus += 2 * effCount('saku');
+    if (vch('hadiah')) bonus += 2;
     if (run.money >= 20) bonus += 3 * effCount('lumbung');
     bonus += effCount('sewa') * Math.max(0, slotMax() - usedSlots());
     if (hasRelic('kristal')) run.rs.kristal = (run.rs.kristal || 0) + 1;
@@ -3712,6 +3802,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     var offs = pickRelicIds(pool, 3, false);
     var lg = LEGEND_RELICS.slice();
     if (lg.length && Math.random() < 0.05) offs[Math.floor(Math.random() * offs.length)] = lg[Math.floor(Math.random() * lg.length)];
+    run.offerEds = offs.map(function(){ return rollEd(); });
     return offs;
   }
 
@@ -3727,6 +3818,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     run.offers = rollOffers();
     run.blockOffers = rollBlockOffers();
     run.levelOffers = rollLevelOffers();
+    run.voucher = pickVoucher();
     run.packs = [{type: 'blok', sold: false}, {type: 'jimat', sold: false}];
     run.pack = null;
     run.sel = null;
@@ -4072,9 +4164,9 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
   }
 
   function cardHtml(o){
-    return '<button type="button" class="cardx' + (o.sm ? ' sm' : '') + (o.xs ? ' xs' : '') + (o.sel ? ' sel' : '') + (o.dim ? ' dim' : '') +
+    return '<button type="button" class="cardx' + (o.ed ? ' ed-' + o.ed : '') + (o.sm ? ' sm' : '') + (o.xs ? ' xs' : '') + (o.sel ? ' sel' : '') + (o.dim ? ' dim' : '') +
       '" data-act="sel" data-k="' + o.k + '" data-i="' + o.i + '" data-r="' + o.r + '" aria-pressed="' + (o.sel ? 'true' : 'false') + '">' +
-      '<span class="cx-top">' + o.name + '</span><span class="cx-art">' + o.art + '</span><span class="cx-eff">' + (o.eff || '') + '</span>' +
+      '<span class="cx-top">' + o.name + edLabel(o.ed) + '</span><span class="cx-art">' + o.art + '</span><span class="cx-eff">' + (o.eff || '') + '</span>' +
       (o.price != null ? '<span class="cx-price">$' + o.price + '</span>' : '') + '</button>';
   }
 
@@ -4103,7 +4195,8 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
       id = run.offers[s.i];
       if (!id) return null;
       R = RELICS[id];
-      return {name: R.name, desc: R.desc, r: rarityOf(R.price), act: buyBtn(R.price, blockMsg(id))};
+      var sed = (run.offerEds || [])[s.i] || null;
+      return {name: R.name + (sed ? ' · ' + ED[sed].n : ''), desc: R.desc + (sed ? ' ' + ED[sed].desc : ''), r: rarityOf(R.price), act: buyBtn(relicPrice(id, sed), blockMsg(id, sed))};
     }
     if (s.k === 'l'){
       c = run.levelOffers[s.i];
@@ -4129,10 +4222,16 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
       id = run.relics[s.i];
       if (!id) return null;
       R = RELICS[id];
-      return {name: (s.i + 1) + '. ' + R.name, desc: R.desc + (relicLive(id, s.i) ? ' Saat ini: ' + relicLive(id, s.i).t + '.' : '') + ' Geser untuk mengatur urutan.', r: rarityOf(R.price),
+      var red = edOf(s.i);
+      return {name: (s.i + 1) + '. ' + R.name + (red ? ' · ' + ED[red].n : ''), desc: R.desc + (red ? ' ' + ED[red].desc : '') + (relicLive(id, s.i) ? ' Saat ini: ' + relicLive(id, s.i).t + '.' : '') + ' Geser untuk mengatur urutan.', r: rarityOf(R.price),
               act: '<div class="row"><button type="button" class="mv" data-act="mvl" aria-label="Geser ke kiri"' + (s.i === 0 ? ' disabled' : '') + '>←</button>' +
                    '<button type="button" class="mv" data-act="mvr" aria-label="Geser ke kanan"' + (s.i === run.relics.length - 1 ? ' disabled' : '') + '>→</button></div>' +
-                   sellBtn(Math.floor(R.price / 2))};
+                   sellBtn(Math.floor(relicPrice(id, red) / 2))};
+    }
+    if (s.k === 'v'){
+      if (!run.voucher) return null;
+      var V = VCH[run.voucher];
+      return {name: 'Voucher · ' + V.n, desc: V.desc, r: 'k', act: buyBtn(VCH_PRICE, '')};
     }
     if (s.k === 's'){
       var cn = run.pool[s.i], tot = poolTotal();
@@ -4162,9 +4261,9 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
 
     var jim = run.offers.map(function(id, i){
       if (!id) return sold;
-      var R = RELICS[id];
-      return cardHtml({k: 'o', i: i, r: rarityOf(R.price), name: R.name, art: relicArt(id), eff: R.short, price: R.price,
-                       sel: isSel('o', i), dim: run.money < R.price});
+      var R = RELICS[id], oed = (run.offerEds || [])[i] || null, opr = relicPrice(id, oed);
+      return cardHtml({k: 'o', i: i, r: rarityOf(R.price), name: R.name, art: relicArt(id), eff: R.short, price: opr, ed: oed,
+                       sel: isSel('o', i), dim: run.money < opr});
     });
     var lev = run.levelOffers.map(function(c, i){
       if (!c) return sold;
@@ -4184,12 +4283,13 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
       return cardHtml({k: 'p', i: i, r: 'k', name: P.name, art: '<span class="badge cat-pack">1/3</span>', eff: 'Pilih 1 dari 3',
                        price: P.price, sel: isSel('p', i), dim: run.money < P.price});
     });
+    var vh = run.voucher ? cardHtml({k: 'v', i: 0, r: 'k', name: VCH[run.voucher].n, art: '<span class="badge cat-lvl">VCH</span>', eff: VCH[run.voucher].short, price: VCH_PRICE, sel: isSel('v', 0), dim: run.money < VCH_PRICE}) : sold;
     var own = [], q;
     var cells = run.relics.length + Math.max(0, slotMax() - usedSlots());
     for (q = 0; q < cells; q++){
       if (run.relics[q]){
         var id = run.relics[q], R = RELICS[id];
-        own.push(cardHtml({k: 'r', i: q, r: rarityOf(R.price), xs: true, name: R.name, art: relicArt(id), sel: isSel('r', q)}));
+        own.push(cardHtml({k: 'r', i: q, r: rarityOf(R.price), xs: true, name: R.name, art: relicArt(id), ed: edOf(q), sel: isSel('r', q)}));
       } else {
         own.push('<div class="cardx xs empty"></div>');
       }
@@ -4215,13 +4315,13 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     }).join('') + '</div>';
 
     var inf = selInfo();
-    var cost = (run.deckId === 'penjudi' && run.rerolls === 0) ? 0 : 2 + run.rerolls;
+    var cost = rerollCost();
     var next = blindInfo(run.round);
     setBg('shop', next.ante);
     updateHUD();
     var tab = run.stab || 'a';
     var TABS = [['a', 'Jimat & Blok'], ['b', 'Paket'], ['c', 'Milikku'], ['d', 'Gudang']];
-    var openPk = run.packs.filter(function(pk){ return !pk.sold; }).length;
+    var openPk = run.packs.filter(function(pk){ return !pk.sold; }).length + (run.voucher ? 1 : 0);
     var tabsHtml = '<div class="modes stabs">' + TABS.map(function(t){
       var n = t[0] === 'b' && openPk ? ' <i>' + openPk + '</i>' : '';
       return '<button class="seg' + (t[0] === tab ? ' on' : '') + '" type="button" data-act="stab" data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab ? 'true' : 'false') + '">' + t[1] + n + '</button>';
@@ -4231,7 +4331,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     if (tab === 'a'){
       body = G('Jimat', jim.join(''), 'c3') + G('Kartu level dan blok', lev.concat(blk).join(''), 'c4');
     } else if (tab === 'b'){
-      body = G('Paket', pks.join(''), 'c2') + '<div class="tg"><div class="rowlab">Level garis</div>' + lvlStrip + '</div>';
+      body = G('Paket', pks.join(''), 'c2') + G('Voucher permanen (1 per toko)', vh, 'c2') + '<div class="tg"><div class="rowlab">Level garis</div>' + lvlStrip + '</div>';
     } else if (tab === 'c'){
       body = G('Jimatmu · ' + usedSlots() + '/' + slotMax(), own.join(''), (run.relics.length + Math.max(0, slotMax() - usedSlots())) > 5 ? 'c' + Math.min(9, run.relics.length + Math.max(0, slotMax() - usedSlots())) : 'c5', '<p class="note">Dihitung dari kiri ke kanan. Taruh jimat +mult sebelum jimat ×mult.</p>') +
              G('Deck blok · ' + run.deck.length + '/' + MAX_DECK, dk.join(''), 'c4');
@@ -4386,10 +4486,13 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
   function buy(i){
     var id = run.offers[i];
     if (!id) return;
-    var R = RELICS[id];
-    if (blockMsg(id) || run.money < R.price){ sfx('bad'); return; }
-    run.money -= R.price;
+    var R = RELICS[id], bed = (run.offerEds || [])[i] || null, bpr = relicPrice(id, bed);
+    if (blockMsg(id, bed) || run.money < bpr){ sfx('bad'); return; }
+    run.money -= bpr;
+    fixEds();
     run.relics.push(id);
+    run.eds.push(bed);
+    if (bed){ sfx('perfect'); confetti(24); stat.edbuy = (stat.edbuy || 0) + 1; saveStat(); }
     markSeen('r', id);
     run.offers[i] = null;
     sfx('buy');
@@ -4399,17 +4502,19 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
   function sell(i){
     var id = run.relics[i];
     if (!id) return;
-    if (SLOT_BONUS[id] && usedSlots() > slotMax() - 1){ sfx('bad'); return; }
-    run.money += Math.floor(RELICS[id].price / 2);
+    fixEds();
+    if (!canRemove(i)){ sfx('bad'); return; }
+    run.money += Math.floor(relicPrice(id, edOf(i)) / 2);
     if (hasRelic('pemangsa') && id !== 'pemangsa') run.rs.pemangsa = (run.rs.pemangsa || 0) + 4;
     run.relics.splice(i, 1);
+    run.eds.splice(i, 1);
     sfx('buy');
     showShop();
   }
 
   function reroll(){
     if (run.tut){ sfx('bad'); return; }
-    var cost = (run.deckId === 'penjudi' && run.rerolls === 0) ? 0 : 2 + run.rerolls;
+    var cost = rerollCost();
     if (run.money < cost){ sfx('bad'); return; }
     run.money -= cost;
     run.rerolls += 1;
@@ -4454,6 +4559,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
         else if (sl.k === 'l') buyLevel(sl.i);
         else if (sl.k === 'b') buyBlock(sl.i);
         else if (sl.k === 'p') buyPack(sl.i);
+        else if (sl.k === 'v') buyVoucher();
       } else {
         if (sl.k === 'r') sell(sl.i);
         else if (sl.k === 'd') sellBlock(sl.i);
@@ -4666,6 +4772,7 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     {id: 'n_slot7', name: 'Rak Penuh', desc: 'Punya 7 jimat sekaligus dalam satu run.', cur: function(){ return stat.maxRelics; }, goal: 7},
     {id: 'n_syn3', name: 'Pencari Sinergi', desc: 'Temukan 3 sinergi jimat rahasia.', cur: function(){ return synFound().length; }, goal: 3},
     {id: 'n_syn10', name: 'Ahli Sinergi', desc: 'Temukan semua 10 sinergi jimat rahasia.', cur: function(){ return synFound().length; }, goal: 10},
+    {id: 'n_ed', name: 'Berkilau', desc: 'Beli jimat berEdisi (Foil, Holo, Polychrome, atau Negatif).', cur: function(){ return stat.edbuy || 0; }, goal: 1},
     {id: 'a1', name: 'Percikan Api', desc: 'Menangkan run di Level Api 1 atau lebih.', cur: function(){ return stat.asc; }, goal: 1},
     {id: 'a3', name: 'Membara', desc: 'Menangkan run di Level Api 3 atau lebih.', cur: function(){ return stat.asc; }, goal: 3},
     {id: 'a5', name: 'Inferno', desc: 'Menangkan run di Level Api 5.', cur: function(){ return stat.asc; }, goal: 5},
@@ -5229,8 +5336,10 @@ html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
     setTimeout(function(){ rSuppress = false; }, 60);
     if (cancel || d.to === d.from) return;
     var selId = run.sel && run.sel.k === 'r' ? run.relics[run.sel.i] : null;
-    var moved = run.relics.splice(d.from, 1)[0];
+    fixEds();
+    var moved = run.relics.splice(d.from, 1)[0], movedEd = run.eds.splice(d.from, 1)[0];
     run.relics.splice(d.to, 0, moved);
+    run.eds.splice(d.to, 0, movedEd);
     if (run.sel && run.sel.k === 'r' && run.sel.i === d.from) run.sel.i = d.to;
     sfx('buy');
     if (d.host.closest && d.host.closest('#panel')) showShop(); else renderRbar();
