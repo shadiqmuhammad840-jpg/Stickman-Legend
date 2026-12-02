@@ -1051,6 +1051,24 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
 @media (max-height:700px) and (orientation:portrait){.syn{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.banner{top:18%}}
 @media (prefers-reduced-motion:reduce){.banner.go{animation:none;opacity:1}}
 .panel .prow.stk{position:sticky;bottom:-18px;margin:0 -16px -18px;padding:12px 16px 16px;background:linear-gradient(to bottom,rgba(0,0,0,0),var(--surface) 28%);z-index:3}
+
+/* V46 animasi aktivasi jimat */
+.jm.fire{animation:fire2 .55s cubic-bezier(.2,.9,.3,1.3);position:relative;z-index:5}
+.jm.firex{animation:firex .7s cubic-bezier(.2,.9,.3,1.3);position:relative;z-index:6}
+@keyframes fire2{0%{transform:scale(1) rotate(0)}18%{transform:scale(1.28) rotate(-7deg);box-shadow:0 0 0 3px #FFD23F,0 0 18px 4px rgba(255,210,77,.8)}38%{transform:scale(1.2) rotate(6deg)}62%{transform:scale(1.08) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes firex{0%{transform:scale(1) rotate(0)}15%{transform:scale(1.5) rotate(-10deg);box-shadow:0 0 0 4px #FF5A4A,0 0 28px 8px rgba(255,90,74,.9)}35%{transform:scale(1.35) rotate(9deg)}60%{transform:scale(1.15) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+.rpop{position:fixed;z-index:80;transform:translate(-50%,0);pointer-events:none;white-space:nowrap;font-family:var(--display),system-ui;font-weight:700;font-size:15px;padding:2px 8px;border-radius:8px;border:2.5px solid #1A0E2E;box-shadow:0 3px 0 #1A0E2E;color:#fff;animation:rpop 1.15s cubic-bezier(.2,.9,.3,1.3) both}
+.rpop.chip{background:#2E7DE0}.rpop.mul{background:#E0503F}.rpop.xm{background:#E0503F;font-size:21px;padding:3px 10px;box-shadow:0 3px 0 #1A0E2E,0 0 16px rgba(255,90,74,.9)}
+.rpop.gold{background:#E0A800;color:#2A1458}.rpop.again{background:#FFF3D6;color:#2A1458;font-size:12px}
+@keyframes rpop{0%{opacity:0;transform:translate(-50%,10px) scale(.3)}16%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}30%{transform:translate(-50%,-10px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-38px) scale(1)}}
+.rsp{position:fixed;z-index:79;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:2px;pointer-events:none;animation:rsp .65s ease-out both}
+@keyframes rsp{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(200deg)}}
+.cbox b.bumpx{animation:bumpx .4s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes bumpx{0%{transform:scale(1)}30%{transform:scale(1.7) rotate(-4deg);color:#FF5A4A;text-shadow:0 0 14px rgba(255,90,74,.9)}100%{transform:scale(1)}}
+.app.xshake{animation:xshake .35s linear}
+@keyframes xshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+html[data-calm="1"] :is(.jm.firex,.rpop,.rsp,.app.xshake){animation:none}
+@media (prefers-reduced-motion:reduce){.jm.firex,.app.xshake,.rsp{animation:none}.rpop{animation:none;opacity:1}}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -1454,6 +1472,13 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       var f = 392 * Math.pow(2, SEMI[Math.min(a, SEMI.length - 1)] / 12);
       tone(f, t, 0.2, 'triangle', 0.32, sfxG, 0.004);
       tone(f * 2, t, 0.12, 'sine', 0.1, sfxG, 0.004);
+    } else if (kind === 'relic'){
+      var SM2 = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+      var fr = 523.25 * Math.pow(2, SM2[Math.min(a, SM2.length - 1)] / 12);
+      tone(fr, t, 0.22, 'square', 0.14, sfxG, 0.002);
+      tone(fr * 1.5, t + 0.04, 0.2, 'triangle', 0.22, sfxG, 0.003);
+      tone(fr * 2, t + 0.07, 0.26, 'sine', 0.16, sfxG, 0.003);
+      if (b){ tone(fr / 4, t, 0.3, 'sawtooth', 0.22, sfxG, 0.004, fr / 8); tone(70, t, 0.25, 'sine', 0.6, sfxG, 0.004, 40); }
     } else if (kind === 'total'){
       var root = [392, 440, 523.25][a] || 392;
       [1, 1.25, 1.5, 2].forEach(function(m, k){ tone(root * m, t + k * 0.045, 0.5, 'triangle', 0.26, sfxG, 0.006); });
@@ -2748,6 +2773,48 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     });
   }
 
+
+  /* animasi aktivasi jimat ala Balatro: jimat membal, angka melayang, percikan, nada naik */
+  function relicAct(st, nth){
+    var el = rbarEl.querySelector('.jm[data-ri="' + st.ri + '"]') || rbarEl.querySelector('.jm[data-id="' + st.id + '"]');
+    var pp = st.pop || {}, isX = pp.x > 0;
+    sfx('relic', nth, isX);
+    buzz(isX ? 24 : 10);
+    if (!el) return;
+    el.classList.remove('fire', 'firex');
+    void el.offsetWidth;
+    el.classList.add(isX ? 'firex' : 'fire');
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, top = r.top;
+    var items = [];
+    if (pp.again) items.push({t: 'Lagi!', c: 'again'});
+    if (pp.c > 0) items.push({t: '+' + fmt(pp.c), c: 'chip'});
+    if (isX) items.push({t: '×' + (Math.round(pp.x * 100) / 100), c: 'xm'});
+    else if (pp.m > 0.0001) items.push({t: '+' + (Math.round(pp.m * 10) / 10) + ' Mult', c: 'mul'});
+    if (pp.g > 0) items.push({t: '+$' + pp.g, c: 'gold'});
+    if (!items.length) items.push({t: 'Aktif!', c: 'again'});
+    items.forEach(function(it, k){
+      var d = document.createElement('div');
+      d.className = 'rpop ' + it.c;
+      d.textContent = it.t;
+      d.style.left = cx + 'px';
+      d.style.top = Math.max(6, top - 4 - k * 22) + 'px';
+      d.style.animationDelay = (k * 70) + 'ms';
+      document.body.appendChild(d);
+      setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 1250 + k * 70);
+    });
+    if (REDUCED) return;
+    var col = isX ? '#FF5A4A' : (pp.c > 0 && pp.m <= 0 ? '#4DA3FF' : '#FFD23F');
+    for (var q = 0; q < (isX ? 12 : 7); q++){
+      var sp = document.createElement('i');
+      sp.className = 'rsp';
+      var ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * (isX ? 52 : 34);
+      sp.style.cssText = 'left:' + cx + 'px;top:' + (r.top + r.height / 2) + 'px;background:' + (q % 2 ? col : '#FFF3D6') + ';--dx:' + Math.cos(ang) * dist + 'px;--dy:' + Math.sin(ang) * dist + 'px';
+      document.body.appendChild(sp);
+      setTimeout((function(n){ return function(){ if (n.parentNode) n.parentNode.removeChild(n); }; })(sp), 700);
+    }
+    if (isX){ var ap = document.getElementById('app'); if (ap){ ap.classList.remove('xshake'); void ap.offsetWidth; ap.classList.add('xshake'); } }
+  }
+
   var pendingPractice = null, pendingDaily = false;
   var pendingTut = false;
   var ascMax = 0, ascSel = 0;
@@ -3062,9 +3129,12 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
         var R = RELICS[id], reps = 1 + retrigFor(ri);
         for (var rp = 0; rp < reps; rp++){
           x.cnote = null;
+          var c0 = x.chips, m0 = x.mult, mo0 = run.money;
           if (R.apply && R.apply(x, ri)){
             if (fired.indexOf(id) < 0) fired.push(id);
-            steps.push({chips: x.chips, mult: x.mult, note: R.name + (rp > 0 ? ' (ulang) ' : '') + (x.cnote ? ' → ' + x.cnote : ' · ' + R.short), id: id});
+            var isX = /×/.test(R.short) && !/^\+/.test(R.short) && x.mult > m0;
+            steps.push({chips: x.chips, mult: x.mult, note: R.name + (rp > 0 ? ' (ulang) ' : '') + (x.cnote ? ' → ' + x.cnote : ' · ' + R.short), id: id, ri: ri,
+              pop: {c: Math.round(x.chips - c0), m: x.mult - m0, x: isX ? x.mult / m0 : 0, g: run.money - mo0, again: rp > 0}});
           } else break;
         }
       });
@@ -3124,7 +3194,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   }
 
   function playTally(steps, x, total, perfect, owner, done){
-    var i = 0, prev = {chips: 0, mult: 0};
+    var i = 0, prev = {chips: 0, mult: 0}, relicNth = 0;
     var gap = steps.length <= 4 ? 430 : Math.max(170, Math.round(1900 / steps.length));
     gap = Math.max(40, Math.round(gap * cfg.speed));
     tallyOn = true;
@@ -3141,10 +3211,10 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       cChips.textContent = fmt(st.chips);
       cMult.textContent = fmtMult(st.mult);
       if (st.chips !== prev.chips) bump2(cChips);
-      if (st.mult !== prev.mult) bump2(cMult);
+      if (st.mult !== prev.mult){ bump2(cMult); if (st.pop && st.pop.x > 0){ cMult.classList.remove('bumpx'); void cMult.offsetWidth; cMult.classList.add('bumpx'); } }
       cNote.textContent = st.note;
-      if (st.id) flash([st.id]);
-      sfx('tick', i);
+      if (st.id) relicAct(st, relicNth++);
+      else sfx('tick', i);
       buzz(8);
       prev = st;
       i += 1;
