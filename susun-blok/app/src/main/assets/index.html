@@ -2041,7 +2041,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   var SHAPE_ADD = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 9: 9};
   function shapeAdd(q){ var n = BASES[q].c.length, p = SHAPE_ADD[n] || 5; return p; }
   function shapeDel(q){ return Math.max(1, Math.floor(shapeAdd(q) / 2)); }
-  var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 3, MAX_COPIES = 3;
+  var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 3, MAX_COPIES = 999;
   function slotRelicN(){ return run && run.relics ? run.relics.filter(function(id){ return SLOT_BONUS[id]; }).length : 0; }
   function usedSlots(){ return run && run.relics ? run.relics.length - slotRelicN() : 0; }
   function slotMax(){ return MAX_JIMAT + Math.min(SLOT_CAP, slotRelicN()); }
