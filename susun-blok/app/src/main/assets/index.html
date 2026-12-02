@@ -1036,6 +1036,11 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
 @keyframes tagIn{from{transform:scale(.2) rotate(-40deg);opacity:0}}
 @media (max-height:700px) and (orientation:portrait){.tagic{width:40px;height:40px}.bl-tg{width:28px;height:28px;margin-bottom:-4px}}
 @media (prefers-reduced-motion:reduce){.bl-tg,.tagic{animation:none}}
+
+.cgrid.c6{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cgrid.c7{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cgrid.c8,.cgrid.c9{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid.c7,html[data-land="1"] .tabbody.td .cgrid.c8,html[data-land="1"] .tabbody.td .cgrid.c9{grid-template-columns:repeat(9,minmax(0,1fr))}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -2036,6 +2041,12 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   var SHAPE_ADD = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 9: 9};
   function shapeAdd(q){ var n = BASES[q].c.length, p = SHAPE_ADD[n] || 5; return p; }
   function shapeDel(q){ return Math.max(1, Math.floor(shapeAdd(q) / 2)); }
+  var SLOT_BONUS = {rak: 2, lemari: 3, saku: 1};
+  function slotMax(){
+    var m = MAX_JIMAT;
+    if (typeof run !== 'undefined' && run && run.relics) run.relics.forEach(function(id){ m += SLOT_BONUS[id] || 0; });
+    return Math.min(9, m);
+  }
   function poolTotal(){ return run.pool.reduce(function(a, n){ return a + n; }, 0); }
   function drawBase(){
     if (!run.spile.length){
@@ -2251,7 +2262,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELICS.pengecor = R_('Pengecor', '+30 chip per jimat mult', 5, '+30 chip untuk setiap jimat berlabel MULT (merah) yang kamu pegang.', function(x, i){ var k = catCount('mult', i); if (k > 0){ x.chips += 30 * k; return true; } });
   RELICS.jurulatih = R_('Juru Latih', '+3 mult per level garis', 5, '+3 mult untuk setiap level garis di atas Lv.1 (level Garis Tunggal, Ganda, dan Triple+ dijumlahkan).', function(x){ var k = levelSum(); if (k > 0){ x.mult += 3 * k; return true; } });
   RELICS.petapa = R_('Petapa', '+14 mult, ≤2 jimat', 5, '+14 mult kalau kamu memegang 2 jimat atau kurang. Sedikit tapi tajam.', function(x){ if (run.relics.length <= 2){ x.mult += 14; return true; } });
-  RELICS.penuh = R_('Slot Penuh', '+12 mult, 5 jimat', 6, '+12 mult kalau kelima slot jimatmu terisi penuh.', function(x){ if (run.relics.length >= MAX_JIMAT){ x.mult += 12; return true; } });
+  RELICS.penuh = R_('Slot Penuh', '+12 mult, 5 jimat', 6, '+12 mult kalau kelima slot jimatmu terisi penuh.', function(x){ if (run.relics.length >= slotMax()){ x.mult += 12; return true; } });
   RELICS.salju = R_('Bola Salju', '+1 mult per garis, ronde ini', 5, 'Tumbuh +1 mult untuk setiap garis yang kamu hancurkan di ronde ini, dan memberi mult sebesar itu. Mulai dari 0 lagi di setiap ronde.', function(x){ if (x.n > 0){ run.rs.salju = (run.rs.salju || 0) + x.n; x.mult += run.rs.salju; return true; } });
   RELICS.tunas = R_('Tunas', '+2 mult tumbuh tiap ronde', 6, 'Memberi +2 mult, lalu tumbuh +2 mult lagi setiap kali kamu memenangkan satu ronde. Tidak pernah kembali ke 0 dan tidak ada batas.', function(x){ if (x.n > 0){ x.mult += 2 + 2 * (run.rs.tunas || 0); return true; } });
   RELICS.kocokan = R_('Kocokan', '+2 mult tumbuh tiap acak', 5, 'Tumbuh +2 mult setiap kali kamu mengacak isi toko, dan memberi mult sebesar itu. Tidak ada batas.', function(x){ var k = run.rs.kocokan || 0; if (k > 0){ x.mult += k; return true; } });
@@ -2349,7 +2360,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELICS.trio3 = R_('Tiga Serangkai', '+12 mult, ≥3 garis', 5, '+12 mult kalau kamu menghancurkan 3 garis atau lebih dalam satu langkah.', function(x){ if (x.n >= 3){ x.mult += 12; return true; } });
   RELICS.silang = R_('Persilangan', '+8 mult, baris dan kolom', 4, '+8 mult kalau baris dan kolom hancur bersamaan dalam satu langkah.', function(x){ if (x.rows > 0 && x.cols > 0){ x.mult += 8; return true; } });
   RELICS.pembuka = R_('Pembuka Jalan', '+10 mult, 3 blok awal', 5, '+10 mult kalau penghancuran terjadi dalam 3 blok pertama di ronde itu. Cocok untuk papan yang sudah siap.', function(x){ if (x.n > 0 && (run.placed || 0) <= 3){ x.mult += 10; return true; } });
-  RELICS.lapang = R_('Rumah Lapang', '+5 mult per slot kosong', 5, '+5 mult untuk setiap slot jimat yang masih kosong. Lawan dari Slot Penuh: kosong lebih menguntungkan.', function(x){ var k = MAX_JIMAT - run.relics.length; if (x.n > 0 && k > 0){ x.mult += 5 * k; return true; } });
+  RELICS.lapang = R_('Rumah Lapang', '+5 mult per slot kosong', 5, '+5 mult untuk setiap slot jimat yang masih kosong. Lawan dari Slot Penuh: kosong lebih menguntungkan.', function(x){ var k = slotMax() - run.relics.length; if (x.n > 0 && k > 0){ x.mult += 5 * k; return true; } });
   RELICS.bendahara = R_('Bendahara', '+4 mult per jimat uang', 6, '+4 mult untuk setiap jimat berlabel UANG (kuning) lain yang kamu pegang.', function(x, i){ var k = catCount('gold', i); if (x.n > 0 && k > 0){ x.mult += 4 * k; return true; } });
   RELICS.penyatu = R_('Penyatu Tumbuh', '+3 mult per jimat tumbuh', 6, '+3 mult untuk setiap jimat berlabel TUMBUH (ungu) lain yang kamu pegang.', function(x, i){ var k = catCount('grow', i); if (x.n > 0 && k > 0){ x.mult += 3 * k; return true; } });
   RELICS.dadu = R_('Dadu Emas', '25%: +28 mult', 7, 'Setiap penghancuran punya peluang 25% memberi +28 mult. Untung-untungan, tapi sering bikin jantung berdebar.', function(x){ if (x.n > 0 && Math.random() < 0.25){ x.mult += 28; return true; } });
@@ -2385,6 +2396,18 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   RELICS.kristal = R_('Kristal Chip', '+15 chip tumbuh tiap ronde', 6, 'Memberi +15 chip dan tumbuh +5 chip setiap kali kamu memenangkan ronde. Tidak ada batas.', function(x){ if (x.n > 0){ x.chips += 15 + 5 * (run.rs.kristal || 0); return true; } });
   RELICS.jaket = R_('Jaket Tebal', '+3 langkah di Boss', 5, '+3 langkah di setiap Blind Boss. Tidak punya efek skor.', function(){ return false; });
   RELICS.kompas = R_('Kompas', '+2 langkah di Blind Kecil', 4, '+2 langkah di setiap Blind Kecil. Tidak punya efek skor.', function(){ return false; });
+
+  /* V41: jimat slot dan jimat baru */
+  RELICS.rak = R_('Rak Jimat', '+2 slot jimat', 7, 'Menambah 2 slot jimat. Karena dia sendiri memakai 1 slot, hasil bersihnya +1 slot. Tidak ada efek skor.', function(){ return false; });
+  RELICS.lemari = R_('Lemari Ajaib', '+3 slot, +5 mult', 11, 'Menambah 3 slot jimat (bersih +2) dan memberi +5 mult. Tidak bisa dijual kalau slot jadi kurang.', function(x){ if (x.n > 0){ x.mult += 5; return true; } });
+  RELICS.saku = R_('Saku Rahasia', '+1 slot, +$2/ronde', 6, 'Menambah 1 slot jimat dan memberi +$2 setiap kali kamu memenangkan ronde.', function(){ return false; });
+  RELICS.sabuk = R_('Sabuk Kombo', '+2 mult per kombo', 5, '+2 mult untuk setiap kombo beruntun yang sedang berjalan, maksimal +12.', function(x){ if (x.n > 0 && streak >= 2){ x.mult += Math.min(12, streak * 2); return true; } });
+  RELICS.penebus = R_('Penebus Boss', '+40 chip di Boss', 4, '+40 chip pada setiap penghancuran di Blind Boss.', function(x){ if (x.n > 0 && blindInfo(run.round).kind === 2){ x.chips += 40; return true; } });
+  RELICS.pelawan = R_('Pelawan Boss', '+12 mult di Boss', 6, '+12 mult pada setiap penghancuran di Blind Boss.', function(x){ if (x.n > 0 && blindInfo(run.round).kind === 2){ x.mult += 12; return true; } });
+  RELICS.awal = R_('Awal Cepat', '+30 chip, hancur pertama', 3, '+30 chip pada penghancuran pertama di setiap ronde.', function(x){ if (x.clearNo === 1){ x.chips += 30; return true; } });
+  RELICS.lonjak = R_('Lonjakan', '+1 mult per 2 blok', 5, '+1 mult untuk setiap 2 blok yang sudah kamu letakkan di ronde ini, maksimal +15.', function(x){ var k = Math.min(15, Math.floor((run.placed || 0) / 2)); if (x.n > 0 && k > 0){ x.mult += k; return true; } });
+  RELICS.lumbung = R_('Lumbung', '+$3 bila uang ≥ $20', 5, '+$3 setiap kali kamu memenangkan ronde dengan uang $20 atau lebih.', function(){ return false; });
+  RELICS.harib = R_('Hari Baik', '+15 chip, +3 mult', 6, '+15 chip dan +3 mult pada setiap penghancuran.', function(x){ if (x.n > 0){ x.chips += 15; x.mult += 3; return true; } });
   var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir', 'balok'];
   var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0; });
 
@@ -2472,7 +2495,12 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     weak:{name:'Chip Lemah', desc:'Chip dasar berkurang 30%.'},
     wide:{name:'Target Raksasa', desc:'Target skor +25%, tapi langkah +2.'},
     greedy:{name:'Boss Serakah', desc:'Hadiah dasar ronde ini ditiadakan.'},
-    rain:{name:'Hujan Puing', desc:'Tiap 4 blok yang kamu letakkan, 2 puing jatuh ke papan.'}
+    rain:{name:'Hujan Puing', desc:'Tiap 4 blok yang kamu letakkan, 2 puing jatuh ke papan.'},
+    frost:{name:'Es Membeku', desc:'Tiap 5 blok yang kamu letakkan, kamu kehilangan 1 langkah.'},
+    sloppy:{name:'Papan Berantakan', desc:'Bonus papan bersih (+100 chip) ditiadakan.'},
+    nointerest:{name:'Bunga Beku', desc:'Bunga uang tidak dibayar setelah ronde ini.'},
+    drain:{name:'Pemalak', desc:'Setiap penghancuran garis mengambil $1 darimu.'},
+    dull:{name:'Mult Lesu', desc:'Mult dasar tiap penghancuran berkurang 2.'}
   };
 
   var LEVEL_NAME = {1: 'Garis Tunggal', 2: 'Garis Ganda', 3: 'Garis Triple+'};
@@ -2754,7 +2782,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       '<div class="zlegend"><span><i style="background:#4DA8FF">+</i>zona chip +30</span><span><i style="background:#FF6B5E">×</i>zona mult +2</span><span><i style="background:#FFD24D">$</i>zona emas +$1</span></div>' +
       (run.daily ? '<div class="note">Harian · <b>' + dailyMod(run.daily.mod).name + '</b>: ' + dailyMod(run.daily.mod).desc + '</div>' : '') +
       (Math.abs(run.adj - 1) >= 0.02 ? '<div class="note">Kesulitan menyesuaikan: target ×' + run.adj.toFixed(2) + (run.adj > 1 ? ' karena ronde lalu terasa mudah.' : ' karena ronde lalu cukup berat.') + '</div>' : '') +
-      '<div class="own"><div class="rowlab">Jimatmu · ' + run.relics.length + '/' + MAX_JIMAT + '</div><div class="jimat">' + chipsHtml(false) + '</div></div>' +
+      '<div class="own"><div class="rowlab">Jimatmu · ' + run.relics.length + '/' + slotMax() + '</div><div class="jimat">' + chipsHtml(false) + '</div></div>' +
       (b.kind < 2 ? tagBoxHtml(b) : '') +
       '<div class="prow">' + (b.kind < 2 ? '<button class="btn ghost" type="button" data-act="skip">Lewati · ambil Tag</button>' : '') +
       '<button class="btn go" type="button" data-act="start">Mulai ronde</button></div>';
@@ -2823,18 +2851,21 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     if (n > 0) run.clears += 1;
     else run.rs.kereta = 0;
     if (run.boss === 'rain' && run.placed % 4 === 0) addJunk(2);
+    if (run.boss === 'frost' && run.placed % 5 === 0) run.movesLeft = Math.max(0, run.movesLeft - 1);
     var left = 0, i;
     for (i = 0; i < grid.length; i++) if (grid[i] !== null && !kill[i]) left++;
     var perfect = n > 0 && left === 0;
     if (perfect) coraSay('Papan bersih! Luar biasa!', 'happy', true);
     var x = {
-      chips: keys.length * 10 + (perfect ? 100 : 0),
+      chips: keys.length * 10 + (perfect && run.boss !== 'sloppy' ? 100 : 0),
       mult: n > 0 ? 1 + (n - 1) + (run.boss === 'nocombo' ? 0 : Math.max(0, streak - 1)) + (run.dmult || 0) : 1,
       n: n, rows: L.rows.length, cols: L.cols.length, size: p.cells.length,
       streak: streak, clearNo: run.clears, perfect: perfect,
       flush: 0, rainbow: 0, specials: 0, money: 0, moves: 0, left: left, destroyed: keys.length
     };
     if (run.boss === 'weak') x.chips = Math.round(x.chips * 0.7);
+    if (run.boss === 'dull') x.mult = Math.max(1, x.mult - 2);
+    if (run.boss === 'drain' && n > 0) run.money = Math.max(0, run.money - 1);
     if (n > 0){
       var lineList = [];
       L.rows.forEach(function(rr){ var a = []; for (var q = 0; q < N; q++) a.push(grid[rr * N + q]); lineList.push(a); });
@@ -3080,7 +3111,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     if (run.tut) tcHide();
     var b = blindInfo(run.round);
     var left = Math.max(0, run.movesLeft);
-    var interest = Math.min(5, Math.floor(run.money / 5));
+    var interest = run.boss === 'nointerest' ? 0 : Math.min(5, Math.floor(run.money / 5));
     var bonus = 3 * effCount('tabungan');
     if (hasRelic('jampasir')) run.rs.jam = (run.rs.jam || 0) + 1;
     if (hasRelic('tunas')) run.rs.tunas = (run.rs.tunas || 0) + 1;
@@ -3092,7 +3123,9 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     run.adj = Math.max(0.9, Math.min(1.15, 1 + 0.4 * (effAvg - 0.5)));
     if (hasRelic('penakluk') && b.kind === 2) bonus += 5;
     bonus += run.dgold || 0;
-    if (hasRelic('sewa')) bonus += Math.max(0, MAX_JIMAT - run.relics.length);
+    if (hasRelic('saku')) bonus += 2;
+    if (hasRelic('lumbung') && run.money >= 20) bonus += 3;
+    if (hasRelic('sewa')) bonus += Math.max(0, slotMax() - run.relics.length);
     if (hasRelic('kristal')) run.rs.kristal = (run.rs.kristal || 0) + 1;
     if (b.kind === 2 && run.tagInvest){ bonus += run.tagInvest; run.tagInvest = 0; }
     if (run.tagLeft){ bonus += left; run.tagLeft = false; }
@@ -3326,7 +3359,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       case 'jimat': case 'langka':
         var lo = id === 'jimat' ? 0 : 7, hi = id === 'jimat' ? 6 : 99;
         var pool = RELIC_IDS.filter(function(r){ var pr = RELICS[r].price; return run.relics.indexOf(r) < 0 && !RELICS[r].copy && LEGEND_RELICS.indexOf(r) < 0 && pr >= lo && pr <= hi; });
-        if (run.relics.length < MAX_JIMAT && pool.length){
+        if (run.relics.length < slotMax() && pool.length){
           var rid = pool[Math.floor(Math.random() * pool.length)];
           run.relics.push(rid); markSeen('r', rid); msg = RELICS[rid].name;
         } else { var cc = id === 'jimat' ? 6 : 10; run.money += cc; msg = '+$' + cc; }
@@ -3371,7 +3404,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var opts = [];
     opts.push({k: 'coin', t: 'Kantong Koin', amt: 6 + 3 * b.kind + b.ante,
       d: '+$' + (6 + 3 * b.kind + b.ante) + ' langsung.'});
-    if (run.relics.length < MAX_JIMAT){
+    if (run.relics.length < slotMax()){
       var lim = big ? 8 : 6;
       var rp = RELIC_IDS.filter(function(id){ return run.relics.indexOf(id) < 0 && !RELICS[id].copy && RELICS[id].price <= lim; });
       if (rp.length){
@@ -3792,6 +3825,13 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     ['kristal','grow','diamond','#B07CFF','#FFF3D6','+5 / RONDE'], ['jaket','move','stack','#3DDBB0','#FFF3D6','+3 / BOSS'], ['kompas','move','ring','#3DDBB0','#FFF3D6','+2 / KECIL']
   ].forEach(function(r){ RELIC_ART[r[0]] = {t: r[5], cat: r[1], svg: ICO[r[2]](r[3], r[4])}; });
 
+  [
+    ['rak','gold','stack','#3DDBB0','#FFD23F','+2 SLOT'], ['lemari','gold','hex','#FF5AA5','#FFD23F','+3 SLOT'], ['saku','gold','ring','#3DDBB0','#FFF3D6','+1 SLOT'],
+    ['sabuk','mult','arrows','#FF5A4A','#FFF3D6','+2 / KOMBO'], ['penebus','chip','tri','#C23B5A','#FFF3D6','+40 / BOSS'], ['pelawan','mult','star','#C23B5A','#FFD23F','+12 / BOSS'],
+    ['awal','chip','bars','#4DA3FF','#FFD23F','+30 / AWAL'], ['lonjak','mult','wave','#FF8A4A','#FFF3D6','+1 / 2 BLOK'], ['lumbung','gold','diamond','#FFD23F','#2A1458','+$3 / $20'],
+    ['harib','chip','plus','#FFB347','#FFF3D6','+15 / +3']
+  ].forEach(function(r){ RELIC_ART[r[0]] = {t: r[5], cat: r[1], svg: ICO[r[2]](r[3], r[4])}; });
+
   function relicSvg(id){
     var A = RELIC_ART[id];
     if (!A) return '';
@@ -3829,7 +3869,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   function selInfo(){
     var s = run.sel;
     if (!s) return null;
-    var full = run.relics.length >= MAX_JIMAT, deckFull = run.deck.length >= MAX_DECK;
+    var full = run.relics.length >= slotMax(), deckFull = run.deck.length >= MAX_DECK;
     var id, R, S, o, c, pk;
     if (s.k === 'o'){
       id = run.offers[s.i];
@@ -3916,7 +3956,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
                        price: P.price, sel: isSel('p', i), dim: run.money < P.price});
     });
     var own = [], q;
-    for (q = 0; q < MAX_JIMAT; q++){
+    for (q = 0; q < slotMax(); q++){
       if (run.relics[q]){
         var id = run.relics[q], R = RELICS[id];
         own.push(cardHtml({k: 'r', i: q, r: rarityOf(R.price), xs: true, name: R.name, art: relicArt(id), sel: isSel('r', q)}));
@@ -3963,7 +4003,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     } else if (tab === 'b'){
       body = G('Paket', pks.join(''), 'c2') + '<div class="tg"><div class="rowlab">Level garis</div>' + lvlStrip + '</div>';
     } else if (tab === 'c'){
-      body = G('Jimatmu · ' + run.relics.length + '/' + MAX_JIMAT, own.join(''), 'c5', '<p class="note">Dihitung dari kiri ke kanan. Taruh jimat +mult sebelum jimat ×mult.</p>') +
+      body = G('Jimatmu · ' + run.relics.length + '/' + slotMax(), own.join(''), slotMax() > 5 ? 'c' + slotMax() : 'c5', '<p class="note">Dihitung dari kiri ke kanan. Taruh jimat +mult sebelum jimat ×mult.</p>') +
              G('Deck blok · ' + run.deck.length + '/' + MAX_DECK, dk.join(''), 'c4');
     } else {
       body = '<div class="tg">' + '<div class="rowlab">Gudang bentuk · ' + poolTotal() + ' kartu</div><div class="cgrid c5 padb">' + shp.join('') + '</div>' +
@@ -4015,7 +4055,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var pk = run.packs[i];
     if (!pk || pk.sold) return;
     var P = PACKS[pk.type];
-    var isFull = pk.type === 'blok' ? run.deck.length >= MAX_DECK : run.relics.length >= MAX_JIMAT;
+    var isFull = pk.type === 'blok' ? run.deck.length >= MAX_DECK : run.relics.length >= slotMax();
     if (isFull || run.money < P.price){ sfx('bad'); return; }
     run.money -= P.price;
     pk.sold = true;
@@ -4117,7 +4157,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var id = run.offers[i];
     if (!id) return;
     var R = RELICS[id];
-    if (run.relics.length >= MAX_JIMAT || run.money < R.price){ sfx('bad'); return; }
+    if (run.relics.length >= slotMax() || run.money < R.price){ sfx('bad'); return; }
     run.money -= R.price;
     run.relics.push(id);
     markSeen('r', id);
@@ -4129,6 +4169,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
   function sell(i){
     var id = run.relics[i];
     if (!id) return;
+    if (run.relics.length - 1 > slotMax() - (SLOT_BONUS[id] || 0)){ sfx('bad'); return; }
     run.money += Math.floor(RELICS[id].price / 2);
     if (hasRelic('pemangsa') && id !== 'pemangsa') run.rs.pemangsa = (run.rs.pemangsa || 0) + 4;
     run.relics.splice(i, 1);
@@ -4392,6 +4433,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     {id: 'n_f25', name: 'Satu Warna', desc: 'Hancurkan 25 garis satu warna.', cur: function(){ return stat.flush; }, goal: 25},
     {id: 'n_r15', name: 'Pelangi Hidup', desc: 'Hancurkan 15 garis pelangi.', cur: function(){ return stat.rainbow; }, goal: 15},
     {id: 'n_run100', name: 'Setia', desc: 'Mainkan 100 run.', cur: function(){ return stat.runs; }, goal: 100},
+    {id: 'n_slot7', name: 'Rak Penuh', desc: 'Punya 7 jimat sekaligus dalam satu run.', cur: function(){ return stat.maxRelics; }, goal: 7},
     {id: 'a1', name: 'Percikan Api', desc: 'Menangkan run di Level Api 1 atau lebih.', cur: function(){ return stat.asc; }, goal: 1},
     {id: 'a3', name: 'Membara', desc: 'Menangkan run di Level Api 3 atau lebih.', cur: function(){ return stat.asc; }, goal: 3},
     {id: 'a5', name: 'Inferno', desc: 'Menangkan run di Level Api 5.', cur: function(){ return stat.asc; }, goal: 5},
@@ -4847,7 +4889,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
       '<div class="dvrow"><b>Aturan Boss</b>' + devSeg('dvBoss', [['rand', 'Acak'], ['junk', 'Puing'], ['short', 'Waktu'], ['nocombo', 'Kombo']], dev.boss, 'dvg4') + '</div>' +
       '<div class="dvrow"><b>Uang awal</b>' + devSeg('dvMoney', [[0, '$0'], [50, '$50'], [200, '$200'], [999, '$999']], dev.money, 'dvg4') + '</div>' +
       '<div class="dvrow"><b>Target skor sekitar ' + fmt(tgt) + '</b></div>' +
-      '<div class="dvrow"><b>Isi awal</b>' + devSeg('dvTab', [['j', 'Jimat ' + dev.relics.length + '/' + MAX_JIMAT], ['b', 'Blok ' + dev.blocks.length + '/' + MAX_DECK]], dev.tab, 'dvg3').replace('dvg3', 'dvg3" style="grid-template-columns:repeat(2,minmax(0,1fr))') + '</div>' +
+      '<div class="dvrow"><b>Isi awal</b>' + devSeg('dvTab', [['j', 'Jimat ' + dev.relics.length + '/' + slotMax()], ['b', 'Blok ' + dev.blocks.length + '/' + MAX_DECK]], dev.tab, 'dvg3').replace('dvg3', 'dvg3" style="grid-template-columns:repeat(2,minmax(0,1fr))') + '</div>' +
       groupedHtml(ids, j, function(id, i, r){
         var on = chosen.indexOf(id) >= 0;
         if (j){
@@ -4881,7 +4923,7 @@ html[data-sh="1"][data-view="lobby"] .hero-cards{height:clamp(44px,calc(var(--vh
     var j = dev.tab === 'j';
     var ids = sortedIds(j);
     var id = ids[parseInt(c.getAttribute('data-i'), 10)];
-    var arr = j ? dev.relics : dev.blocks, lim = j ? MAX_JIMAT : MAX_DECK;
+    var arr = j ? dev.relics : dev.blocks, lim = j ? slotMax() : MAX_DECK;
     var at = arr.indexOf(id);
     if (at >= 0) arr.splice(at, 1);
     else if (arr.length < lim) arr.push(id);
