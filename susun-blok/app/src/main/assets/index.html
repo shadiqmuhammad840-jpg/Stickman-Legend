@@ -2041,16 +2041,16 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   var SHAPE_ADD = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 9: 9};
   function shapeAdd(q){ var n = BASES[q].c.length, p = SHAPE_ADD[n] || 5; return p; }
   function shapeDel(q){ return Math.max(1, Math.floor(shapeAdd(q) / 2)); }
-  var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 3, MAX_COPIES = 999;
+  var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 999, MAX_COPIES = 999;
   function slotRelicN(){ return run && run.relics ? run.relics.filter(function(id){ return SLOT_BONUS[id]; }).length : 0; }
   function usedSlots(){ return run && run.relics ? run.relics.length - slotRelicN() : 0; }
   function slotMax(){ return MAX_JIMAT + Math.min(SLOT_CAP, slotRelicN()); }
   function ownN(id){ return run && run.relics ? run.relics.filter(function(r){ return r === id; }).length : 0; }
   function canHave(id){ return ownN(id) < MAX_COPIES && !(SLOT_BONUS[id] && slotRelicN() >= SLOT_CAP); }
   function blockMsg(id){
-    if (SLOT_BONUS[id]) return slotRelicN() >= SLOT_CAP ? 'Maks +3 slot' : (ownN(id) >= MAX_COPIES ? 'Maks 3 salinan' : '');
+    if (SLOT_BONUS[id]) return '';
     if (usedSlots() >= slotMax()) return 'Slot penuh';
-    return ownN(id) >= MAX_COPIES ? 'Maks 3 salinan' : '';
+    return '';
   }
   function poolTotal(){ return run.pool.reduce(function(a, n){ return a + n; }, 0); }
   function drawBase(){
@@ -3494,7 +3494,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   function rollOffers(){
     var pool = RELIC_IDS.filter(canHave);
     var offs = pickRelicIds(pool, 3, false);
-    var lg = LEGEND_RELICS.filter(function(id){ return run.relics.indexOf(id) < 0; });
+    var lg = LEGEND_RELICS.slice();
     if (lg.length && Math.random() < 0.05) offs[Math.floor(Math.random() * offs.length)] = lg[Math.floor(Math.random() * lg.length)];
     return offs;
   }
@@ -4070,7 +4070,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       choices = pickKinds(3).map(function(k){ return {kind: k, shape: randomShape()}; });
     } else {
       choices = pickRelicIds(RELIC_IDS.filter(canHave), 3, true);
-      var lgp = LEGEND_RELICS.filter(function(id){ return run.relics.indexOf(id) < 0; });
+      var lgp = LEGEND_RELICS.slice();
       if (lgp.length && Math.random() < 0.1) choices[Math.floor(Math.random() * 3)] = lgp[Math.floor(Math.random() * lgp.length)];
     }
     run.pack = {type: pk.type, choices: choices};
@@ -4892,15 +4892,15 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var html =
       '<div class="dvrow"><b>Ante</b>' + devSeg('dvAnte', [1,2,3,4,5,6,7,8].map(function(a){ return [a, a]; }), dev.ante, 'dvg4') + '</div>' +
       '<div class="dvrow"><b>Blind</b>' + devSeg('dvKind', [[0, 'Kecil'], [1, 'Besar'], [2, 'Boss']], dev.kind, 'dvg3') + '</div>' +
-      '<div class="dvrow"><b>Aturan Boss</b>' + devSeg('dvBoss', [['rand', 'Acak'], ['junk', 'Puing'], ['short', 'Waktu'], ['nocombo', 'Kombo']], dev.boss, 'dvg4') + '</div>' +
+      '<div class="dvrow"><b>Aturan Boss</b>' + devSeg('dvBoss', [['rand', 'Acak']].concat(Object.keys(BOSSES).map(function(k){ return [k, BOSSES[k].name]; })), dev.boss, 'dvg4') + '</div>' +
       '<div class="dvrow"><b>Uang awal</b>' + devSeg('dvMoney', [[0, '$0'], [50, '$50'], [200, '$200'], [999, '$999']], dev.money, 'dvg4') + '</div>' +
       '<div class="dvrow"><b>Target skor sekitar ' + fmt(tgt) + '</b></div>' +
-      '<div class="dvrow"><b>Isi awal</b>' + devSeg('dvTab', [['j', 'Jimat ' + dev.relics.length + '/' + slotMax()], ['b', 'Blok ' + dev.blocks.length + '/' + MAX_DECK]], dev.tab, 'dvg3').replace('dvg3', 'dvg3" style="grid-template-columns:repeat(2,minmax(0,1fr))') + '</div>' +
+      '<div class="dvrow"><b>Isi awal</b>' + devSeg('dvTab', [['j', 'Jimat ' + dev.relics.length], ['b', 'Blok ' + dev.blocks.length + '/' + MAX_DECK]], dev.tab, 'dvg3').replace('dvg3', 'dvg3" style="grid-template-columns:repeat(2,minmax(0,1fr))') + '</div>' +
       groupedHtml(ids, j, function(id, i, r){
         var on = chosen.indexOf(id) >= 0;
         if (j){
-          var R = RELICS[id];
-          return cardHtml({k: 'dj', i: i, r: r, sm: true, name: R.name, art: relicArt(id), eff: R.short, sel: on});
+          var R = RELICS[id], cn = chosen.filter(function(q){ return q === id; }).length;
+          return cardHtml({k: 'dj', i: i, r: r, sm: true, name: R.name, art: relicArt(id), eff: (cn ? '×' + cn + ' · ' : '') + R.short, sel: on});
         }
         var S = SPECIALS[id];
         return cardHtml({k: 'db', i: i, r: r, sm: true, name: S.name, art: gtile(id), eff: S.short, sel: on});
@@ -4909,7 +4909,8 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var tip = '';
     if (dev.info && ids.indexOf(dev.info) >= 0){
       var D = j ? RELICS[dev.info] : SPECIALS[dev.info];
-      tip = tipHtml({name: D.name, r: rarityOf(D.price), act: '', desc: D.desc});
+      var dn = j ? dev.relics.filter(function(q){ return q === dev.info; }).length : 0;
+      tip = tipHtml({name: D.name + (dn ? ' (×' + dn + ')' : ''), r: rarityOf(D.price), act: j && dn ? '<button class="btn ghost" type="button" data-dvrm="1">Kurangi 1 salinan</button>' : '', desc: D.desc + (j ? ' Ketuk kartu untuk menambah salinan.' : '')});
     }
     document.getElementById('devTip').innerHTML = tip;
   }
@@ -4924,16 +4925,29 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       else if (k === 'dvTab'){ dev.tab = v; dev.info = null; }
       sfx('pick'); renderDev(); return;
     }
+    var rm = e.target.closest ? e.target.closest('[data-dvrm]') : null;
+    if (rm && dev.info){
+      var ri = dev.relics.lastIndexOf(dev.info);
+      if (ri >= 0) dev.relics.splice(ri, 1);
+      sfx('pick'); renderDev(); return;
+    }
     var c = e.target.closest ? e.target.closest('.cardx[data-act="sel"]') : null;
     if (!c) return;
     var j = dev.tab === 'j';
     var ids = sortedIds(j);
     var id = ids[parseInt(c.getAttribute('data-i'), 10)];
-    var arr = j ? dev.relics : dev.blocks, lim = j ? slotMax() : MAX_DECK;
-    var at = arr.indexOf(id);
-    if (at >= 0) arr.splice(at, 1);
-    else if (arr.length < lim) arr.push(id);
-    else { sfx('bad'); dev.info = id; renderDev(); return; }
+    var arr = j ? dev.relics : dev.blocks;
+    if (j){
+      var slotsN = dev.relics.filter(function(q){ return SLOT_BONUS[q]; }).length;
+      var usedN = dev.relics.length - slotsN;
+      if (!SLOT_BONUS[id] && usedN >= MAX_JIMAT + slotsN){ sfx('bad'); dev.info = id; renderDev(); return; }
+      arr.push(id);
+    } else {
+      var at = arr.indexOf(id);
+      if (at >= 0) arr.splice(at, 1);
+      else if (arr.length < MAX_DECK) arr.push(id);
+      else { sfx('bad'); dev.info = id; renderDev(); return; }
+    }
     dev.info = id;
     sfx('pick'); renderDev();
   });
