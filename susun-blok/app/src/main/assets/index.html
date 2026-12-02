@@ -2041,11 +2041,16 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   var SHAPE_ADD = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 9: 9};
   function shapeAdd(q){ var n = BASES[q].c.length, p = SHAPE_ADD[n] || 5; return p; }
   function shapeDel(q){ return Math.max(1, Math.floor(shapeAdd(q) / 2)); }
-  var SLOT_BONUS = {rak: 2, lemari: 3, saku: 1};
-  function slotMax(){
-    var m = MAX_JIMAT;
-    if (typeof run !== 'undefined' && run && run.relics) run.relics.forEach(function(id){ m += SLOT_BONUS[id] || 0; });
-    return Math.min(9, m);
+  var SLOT_BONUS = {rak: 1, lemari: 1, saku: 1}, SLOT_CAP = 3, MAX_COPIES = 3;
+  function slotRelicN(){ return run && run.relics ? run.relics.filter(function(id){ return SLOT_BONUS[id]; }).length : 0; }
+  function usedSlots(){ return run && run.relics ? run.relics.length - slotRelicN() : 0; }
+  function slotMax(){ return MAX_JIMAT + Math.min(SLOT_CAP, slotRelicN()); }
+  function ownN(id){ return run && run.relics ? run.relics.filter(function(r){ return r === id; }).length : 0; }
+  function canHave(id){ return ownN(id) < MAX_COPIES && !(SLOT_BONUS[id] && slotRelicN() >= SLOT_CAP); }
+  function blockMsg(id){
+    if (SLOT_BONUS[id]) return slotRelicN() >= SLOT_CAP ? 'Maks +3 slot' : (ownN(id) >= MAX_COPIES ? 'Maks 3 salinan' : '');
+    if (usedSlots() >= slotMax()) return 'Slot penuh';
+    return ownN(id) >= MAX_COPIES ? 'Maks 3 salinan' : '';
   }
   function poolTotal(){ return run.pool.reduce(function(a, n){ return a + n; }, 0); }
   function drawBase(){
@@ -2262,7 +2267,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   RELICS.pengecor = R_('Pengecor', '+30 chip per jimat mult', 5, '+30 chip untuk setiap jimat berlabel MULT (merah) yang kamu pegang.', function(x, i){ var k = catCount('mult', i); if (k > 0){ x.chips += 30 * k; return true; } });
   RELICS.jurulatih = R_('Juru Latih', '+3 mult per level garis', 5, '+3 mult untuk setiap level garis di atas Lv.1 (level Garis Tunggal, Ganda, dan Triple+ dijumlahkan).', function(x){ var k = levelSum(); if (k > 0){ x.mult += 3 * k; return true; } });
   RELICS.petapa = R_('Petapa', '+14 mult, ≤2 jimat', 5, '+14 mult kalau kamu memegang 2 jimat atau kurang. Sedikit tapi tajam.', function(x){ if (run.relics.length <= 2){ x.mult += 14; return true; } });
-  RELICS.penuh = R_('Slot Penuh', '+12 mult, 5 jimat', 6, '+12 mult kalau kelima slot jimatmu terisi penuh.', function(x){ if (run.relics.length >= slotMax()){ x.mult += 12; return true; } });
+  RELICS.penuh = R_('Slot Penuh', '+12 mult, 5 jimat', 6, '+12 mult kalau kelima slot jimatmu terisi penuh.', function(x){ if (usedSlots() >= slotMax()){ x.mult += 12; return true; } });
   RELICS.salju = R_('Bola Salju', '+1 mult per garis, ronde ini', 5, 'Tumbuh +1 mult untuk setiap garis yang kamu hancurkan di ronde ini, dan memberi mult sebesar itu. Mulai dari 0 lagi di setiap ronde.', function(x){ if (x.n > 0){ run.rs.salju = (run.rs.salju || 0) + x.n; x.mult += run.rs.salju; return true; } });
   RELICS.tunas = R_('Tunas', '+2 mult tumbuh tiap ronde', 6, 'Memberi +2 mult, lalu tumbuh +2 mult lagi setiap kali kamu memenangkan satu ronde. Tidak pernah kembali ke 0 dan tidak ada batas.', function(x){ if (x.n > 0){ x.mult += 2 + 2 * (run.rs.tunas || 0); return true; } });
   RELICS.kocokan = R_('Kocokan', '+2 mult tumbuh tiap acak', 5, 'Tumbuh +2 mult setiap kali kamu mengacak isi toko, dan memberi mult sebesar itu. Tidak ada batas.', function(x){ var k = run.rs.kocokan || 0; if (k > 0){ x.mult += k; return true; } });
@@ -2287,7 +2292,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   /* berapa kali sebuah jimat berlaku: 1 + jumlah penyalin tetap yang menunjuk padanya (untuk jimat pasif) */
   function effCount(id){
     if (!run || run.relics.indexOf(id) < 0) return 0;
-    var c = 1;
+    var c = ownN(id);
     run.relics.forEach(function(rid, i){
       var R = RELICS[rid];
       if (R.copy && R.det && R.pick(i) === id) c++;
@@ -2360,7 +2365,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   RELICS.trio3 = R_('Tiga Serangkai', '+12 mult, ≥3 garis', 5, '+12 mult kalau kamu menghancurkan 3 garis atau lebih dalam satu langkah.', function(x){ if (x.n >= 3){ x.mult += 12; return true; } });
   RELICS.silang = R_('Persilangan', '+8 mult, baris dan kolom', 4, '+8 mult kalau baris dan kolom hancur bersamaan dalam satu langkah.', function(x){ if (x.rows > 0 && x.cols > 0){ x.mult += 8; return true; } });
   RELICS.pembuka = R_('Pembuka Jalan', '+10 mult, 3 blok awal', 5, '+10 mult kalau penghancuran terjadi dalam 3 blok pertama di ronde itu. Cocok untuk papan yang sudah siap.', function(x){ if (x.n > 0 && (run.placed || 0) <= 3){ x.mult += 10; return true; } });
-  RELICS.lapang = R_('Rumah Lapang', '+5 mult per slot kosong', 5, '+5 mult untuk setiap slot jimat yang masih kosong. Lawan dari Slot Penuh: kosong lebih menguntungkan.', function(x){ var k = slotMax() - run.relics.length; if (x.n > 0 && k > 0){ x.mult += 5 * k; return true; } });
+  RELICS.lapang = R_('Rumah Lapang', '+5 mult per slot kosong', 5, '+5 mult untuk setiap slot jimat yang masih kosong. Lawan dari Slot Penuh: kosong lebih menguntungkan.', function(x){ var k = slotMax() - usedSlots(); if (x.n > 0 && k > 0){ x.mult += 5 * k; return true; } });
   RELICS.bendahara = R_('Bendahara', '+4 mult per jimat uang', 6, '+4 mult untuk setiap jimat berlabel UANG (kuning) lain yang kamu pegang.', function(x, i){ var k = catCount('gold', i); if (x.n > 0 && k > 0){ x.mult += 4 * k; return true; } });
   RELICS.penyatu = R_('Penyatu Tumbuh', '+3 mult per jimat tumbuh', 6, '+3 mult untuk setiap jimat berlabel TUMBUH (ungu) lain yang kamu pegang.', function(x, i){ var k = catCount('grow', i); if (x.n > 0 && k > 0){ x.mult += 3 * k; return true; } });
   RELICS.dadu = R_('Dadu Emas', '25%: +28 mult', 7, 'Setiap penghancuran punya peluang 25% memberi +28 mult. Untung-untungan, tapi sering bikin jantung berdebar.', function(x){ if (x.n > 0 && Math.random() < 0.25){ x.mult += 28; return true; } });
@@ -2392,15 +2397,15 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   RELICS.dobel = R_('Kembar Siam', '+20 mult, 2 baris + 2 kolom', 7, '+20 mult kalau kamu menghancurkan sedikitnya 2 baris dan 2 kolom sekaligus.', function(x){ if (x.rows >= 2 && x.cols >= 2){ x.mult += 20; return true; } });
   RELICS.bank = R_('Bank Mini', '+$3, papan bersih', 5, '+$3 setiap kali kamu membersihkan seluruh papan.', function(x){ if (x.perfect){ run.money += 3; return true; } });
   RELICS.sewa = R_('Sewa Slot', '+$1 per slot kosong', 5, '+$1 setiap ronde kamu menang, untuk setiap slot jimat yang masih kosong.', function(){ return false; });
-  RELICS.batuasah = R_('Batu Pengasah', '+1 mult tumbuh', 6, 'Tumbuh +1 setiap kali kamu menghancurkan 2 garis atau lebih. Memberi mult sebesar nilainya. Tidak ada batas.', function(x){ if (x.n >= 2) run.rs.batuasah = (run.rs.batuasah || 0) + 1; if (x.n > 0 && (run.rs.batuasah || 0) > 0){ x.mult += run.rs.batuasah; return true; } });
+  RELICS.batuasah = R_('Batu Pengasah', '+1 mult tumbuh', 6, 'Tumbuh +1 setiap kali kamu menghancurkan 2 garis atau lebih. Memberi mult sebesar nilainya. Tidak ada batas.', function(x, i){ if (x.n >= 2 && run.relics.indexOf('batuasah') === i) run.rs.batuasah = (run.rs.batuasah || 0) + 1; if (x.n > 0 && (run.rs.batuasah || 0) > 0){ x.mult += run.rs.batuasah; return true; } });
   RELICS.kristal = R_('Kristal Chip', '+15 chip tumbuh tiap ronde', 6, 'Memberi +15 chip dan tumbuh +5 chip setiap kali kamu memenangkan ronde. Tidak ada batas.', function(x){ if (x.n > 0){ x.chips += 15 + 5 * (run.rs.kristal || 0); return true; } });
   RELICS.jaket = R_('Jaket Tebal', '+3 langkah di Boss', 5, '+3 langkah di setiap Blind Boss. Tidak punya efek skor.', function(){ return false; });
   RELICS.kompas = R_('Kompas', '+2 langkah di Blind Kecil', 4, '+2 langkah di setiap Blind Kecil. Tidak punya efek skor.', function(){ return false; });
 
   /* V41: jimat slot dan jimat baru */
-  RELICS.rak = R_('Rak Jimat', '+2 slot jimat', 7, 'Menambah 2 slot jimat. Karena dia sendiri memakai 1 slot, hasil bersihnya +1 slot. Tidak ada efek skor.', function(){ return false; });
-  RELICS.lemari = R_('Lemari Ajaib', '+3 slot, +5 mult', 11, 'Menambah 3 slot jimat (bersih +2) dan memberi +5 mult. Tidak bisa dijual kalau slot jadi kurang.', function(x){ if (x.n > 0){ x.mult += 5; return true; } });
-  RELICS.saku = R_('Saku Rahasia', '+1 slot, +$2/ronde', 6, 'Menambah 1 slot jimat dan memberi +$2 setiap kali kamu memenangkan ronde.', function(){ return false; });
+  RELICS.rak = R_('Rak Jimat', '+1 slot (tak makan slot)', 7, 'Menambah 1 slot jimat dan dirinya sendiri tidak memakan slot. Maksimal +3 slot dari jimat jenis ini. Tidak ada efek skor.', function(){ return false; });
+  RELICS.lemari = R_('Lemari Ajaib', '+1 slot, +5 mult', 12, 'Menambah 1 slot jimat tanpa memakan slot, dan memberi +5 mult pada setiap penghancuran.', function(x){ if (x.n > 0){ x.mult += 5; return true; } });
+  RELICS.saku = R_('Saku Rahasia', '+1 slot, +$2/ronde', 9, 'Menambah 1 slot jimat tanpa memakan slot, dan memberi +$2 setiap kali kamu memenangkan ronde.', function(){ return false; });
   RELICS.sabuk = R_('Sabuk Kombo', '+2 mult per kombo', 5, '+2 mult untuk setiap kombo beruntun yang sedang berjalan, maksimal +12.', function(x){ if (x.n > 0 && streak >= 2){ x.mult += Math.min(12, streak * 2); return true; } });
   RELICS.penebus = R_('Penebus Boss', '+40 chip di Boss', 4, '+40 chip pada setiap penghancuran di Blind Boss.', function(x){ if (x.n > 0 && blindInfo(run.round).kind === 2){ x.chips += 40; return true; } });
   RELICS.pelawan = R_('Pelawan Boss', '+12 mult di Boss', 6, '+12 mult pada setiap penghancuran di Blind Boss.', function(x){ if (x.n > 0 && blindInfo(run.round).kind === 2){ x.mult += 12; return true; } });
@@ -2782,7 +2787,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       '<div class="zlegend"><span><i style="background:#4DA8FF">+</i>zona chip +30</span><span><i style="background:#FF6B5E">×</i>zona mult +2</span><span><i style="background:#FFD24D">$</i>zona emas +$1</span></div>' +
       (run.daily ? '<div class="note">Harian · <b>' + dailyMod(run.daily.mod).name + '</b>: ' + dailyMod(run.daily.mod).desc + '</div>' : '') +
       (Math.abs(run.adj - 1) >= 0.02 ? '<div class="note">Kesulitan menyesuaikan: target ×' + run.adj.toFixed(2) + (run.adj > 1 ? ' karena ronde lalu terasa mudah.' : ' karena ronde lalu cukup berat.') + '</div>' : '') +
-      '<div class="own"><div class="rowlab">Jimatmu · ' + run.relics.length + '/' + slotMax() + '</div><div class="jimat">' + chipsHtml(false) + '</div></div>' +
+      '<div class="own"><div class="rowlab">Jimatmu · ' + usedSlots() + '/' + slotMax() + '</div><div class="jimat">' + chipsHtml(false) + '</div></div>' +
       (b.kind < 2 ? tagBoxHtml(b) : '') +
       '<div class="prow">' + (b.kind < 2 ? '<button class="btn ghost" type="button" data-act="skip">Lewati · ambil Tag</button>' : '') +
       '<button class="btn go" type="button" data-act="start">Mulai ronde</button></div>';
@@ -3123,9 +3128,9 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     run.adj = Math.max(0.9, Math.min(1.15, 1 + 0.4 * (effAvg - 0.5)));
     if (hasRelic('penakluk') && b.kind === 2) bonus += 5;
     bonus += run.dgold || 0;
-    if (hasRelic('saku')) bonus += 2;
-    if (hasRelic('lumbung') && run.money >= 20) bonus += 3;
-    if (hasRelic('sewa')) bonus += Math.max(0, slotMax() - run.relics.length);
+    bonus += 2 * effCount('saku');
+    if (run.money >= 20) bonus += 3 * effCount('lumbung');
+    bonus += effCount('sewa') * Math.max(0, slotMax() - usedSlots());
     if (hasRelic('kristal')) run.rs.kristal = (run.rs.kristal || 0) + 1;
     if (b.kind === 2 && run.tagInvest){ bonus += run.tagInvest; run.tagInvest = 0; }
     if (run.tagLeft){ bonus += left; run.tagLeft = false; }
@@ -3358,8 +3363,8 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
       case 'cepat': run.money += 4 * (run.skips + 1); msg = '+$' + 4 * (run.skips + 1); break;
       case 'jimat': case 'langka':
         var lo = id === 'jimat' ? 0 : 7, hi = id === 'jimat' ? 6 : 99;
-        var pool = RELIC_IDS.filter(function(r){ var pr = RELICS[r].price; return run.relics.indexOf(r) < 0 && !RELICS[r].copy && LEGEND_RELICS.indexOf(r) < 0 && pr >= lo && pr <= hi; });
-        if (run.relics.length < slotMax() && pool.length){
+        var pool = RELIC_IDS.filter(function(r){ var pr = RELICS[r].price; return canHave(r) && !RELICS[r].copy && LEGEND_RELICS.indexOf(r) < 0 && pr >= lo && pr <= hi; });
+        if (usedSlots() < slotMax() && pool.length){
           var rid = pool[Math.floor(Math.random() * pool.length)];
           run.relics.push(rid); markSeen('r', rid); msg = RELICS[rid].name;
         } else { var cc = id === 'jimat' ? 6 : 10; run.money += cc; msg = '+$' + cc; }
@@ -3404,9 +3409,9 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var opts = [];
     opts.push({k: 'coin', t: 'Kantong Koin', amt: 6 + 3 * b.kind + b.ante,
       d: '+$' + (6 + 3 * b.kind + b.ante) + ' langsung.'});
-    if (run.relics.length < slotMax()){
+    if (usedSlots() < slotMax()){
       var lim = big ? 8 : 6;
-      var rp = RELIC_IDS.filter(function(id){ return run.relics.indexOf(id) < 0 && !RELICS[id].copy && RELICS[id].price <= lim; });
+      var rp = RELIC_IDS.filter(function(id){ return canHave(id) && !RELICS[id].copy && RELICS[id].price <= lim; });
       if (rp.length){
         var rid = rp[Math.floor(Math.random() * rp.length)];
         opts.push({k: 'relic', t: 'Jimat Gratis', id: rid, d: RELICS[rid].name + ' (' + RELICS[rid].short + ') langsung masuk slot jimatmu.'});
@@ -3487,7 +3492,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   }
 
   function rollOffers(){
-    var pool = RELIC_IDS.filter(function(id){ return run.relics.indexOf(id) < 0; });
+    var pool = RELIC_IDS.filter(canHave);
     var offs = pickRelicIds(pool, 3, false);
     var lg = LEGEND_RELICS.filter(function(id){ return run.relics.indexOf(id) < 0; });
     if (lg.length && Math.random() < 0.05) offs[Math.floor(Math.random() * offs.length)] = lg[Math.floor(Math.random() * lg.length)];
@@ -3869,13 +3874,13 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   function selInfo(){
     var s = run.sel;
     if (!s) return null;
-    var full = run.relics.length >= slotMax(), deckFull = run.deck.length >= MAX_DECK;
+    var full = usedSlots() >= slotMax(), deckFull = run.deck.length >= MAX_DECK;
     var id, R, S, o, c, pk;
     if (s.k === 'o'){
       id = run.offers[s.i];
       if (!id) return null;
       R = RELICS[id];
-      return {name: R.name, desc: R.desc, r: rarityOf(R.price), act: buyBtn(R.price, full ? 'Slot penuh' : '')};
+      return {name: R.name, desc: R.desc, r: rarityOf(R.price), act: buyBtn(R.price, blockMsg(id))};
     }
     if (s.k === 'l'){
       c = run.levelOffers[s.i];
@@ -3956,7 +3961,8 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
                        price: P.price, sel: isSel('p', i), dim: run.money < P.price});
     });
     var own = [], q;
-    for (q = 0; q < slotMax(); q++){
+    var cells = run.relics.length + Math.max(0, slotMax() - usedSlots());
+    for (q = 0; q < cells; q++){
       if (run.relics[q]){
         var id = run.relics[q], R = RELICS[id];
         own.push(cardHtml({k: 'r', i: q, r: rarityOf(R.price), xs: true, name: R.name, art: relicArt(id), sel: isSel('r', q)}));
@@ -4003,7 +4009,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     } else if (tab === 'b'){
       body = G('Paket', pks.join(''), 'c2') + '<div class="tg"><div class="rowlab">Level garis</div>' + lvlStrip + '</div>';
     } else if (tab === 'c'){
-      body = G('Jimatmu · ' + run.relics.length + '/' + slotMax(), own.join(''), slotMax() > 5 ? 'c' + slotMax() : 'c5', '<p class="note">Dihitung dari kiri ke kanan. Taruh jimat +mult sebelum jimat ×mult.</p>') +
+      body = G('Jimatmu · ' + usedSlots() + '/' + slotMax(), own.join(''), (run.relics.length + Math.max(0, slotMax() - usedSlots())) > 5 ? 'c' + Math.min(9, run.relics.length + Math.max(0, slotMax() - usedSlots())) : 'c5', '<p class="note">Dihitung dari kiri ke kanan. Taruh jimat +mult sebelum jimat ×mult.</p>') +
              G('Deck blok · ' + run.deck.length + '/' + MAX_DECK, dk.join(''), 'c4');
     } else {
       body = '<div class="tg">' + '<div class="rowlab">Gudang bentuk · ' + poolTotal() + ' kartu</div><div class="cgrid c5 padb">' + shp.join('') + '</div>' +
@@ -4055,7 +4061,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var pk = run.packs[i];
     if (!pk || pk.sold) return;
     var P = PACKS[pk.type];
-    var isFull = pk.type === 'blok' ? run.deck.length >= MAX_DECK : run.relics.length >= slotMax();
+    var isFull = pk.type === 'blok' ? run.deck.length >= MAX_DECK : usedSlots() >= slotMax();
     if (isFull || run.money < P.price){ sfx('bad'); return; }
     run.money -= P.price;
     pk.sold = true;
@@ -4063,7 +4069,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     if (pk.type === 'blok'){
       choices = pickKinds(3).map(function(k){ return {kind: k, shape: randomShape()}; });
     } else {
-      choices = pickRelicIds(RELIC_IDS.filter(function(id){ return run.relics.indexOf(id) < 0; }), 3, true);
+      choices = pickRelicIds(RELIC_IDS.filter(canHave), 3, true);
       var lgp = LEGEND_RELICS.filter(function(id){ return run.relics.indexOf(id) < 0; });
       if (lgp.length && Math.random() < 0.1) choices[Math.floor(Math.random() * 3)] = lgp[Math.floor(Math.random() * lgp.length)];
     }
@@ -4157,7 +4163,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var id = run.offers[i];
     if (!id) return;
     var R = RELICS[id];
-    if (run.relics.length >= slotMax() || run.money < R.price){ sfx('bad'); return; }
+    if (blockMsg(id) || run.money < R.price){ sfx('bad'); return; }
     run.money -= R.price;
     run.relics.push(id);
     markSeen('r', id);
@@ -4169,7 +4175,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
   function sell(i){
     var id = run.relics[i];
     if (!id) return;
-    if (run.relics.length - 1 > slotMax() - (SLOT_BONUS[id] || 0)){ sfx('bad'); return; }
+    if (SLOT_BONUS[id] && usedSlots() > slotMax() - 1){ sfx('bad'); return; }
     run.money += Math.floor(RELICS[id].price / 2);
     if (hasRelic('pemangsa') && id !== 'pemangsa') run.rs.pemangsa = (run.rs.pemangsa || 0) + 4;
     run.relics.splice(i, 1);
@@ -4985,7 +4991,7 @@ html[data-land="1"] .tabbody.td .cgrid.c6,html[data-land="1"] .tabbody.td .cgrid
     var selId = run.sel && run.sel.k === 'r' ? run.relics[run.sel.i] : null;
     var moved = run.relics.splice(d.from, 1)[0];
     run.relics.splice(d.to, 0, moved);
-    if (selId) run.sel.i = run.relics.indexOf(selId);
+    if (run.sel && run.sel.k === 'r' && run.sel.i === d.from) run.sel.i = d.to;
     sfx('buy');
     if (d.host.closest && d.host.closest('#panel')) showShop(); else renderRbar();
   }
