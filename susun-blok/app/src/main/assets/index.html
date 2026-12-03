@@ -1093,6 +1093,10 @@ html[data-calm="1"] .ed-poly{animation:none}
 @media (prefers-reduced-motion:reduce){.ed-foil::after,.ed-holo::after,.ed-poly::after,.ed-poly{animation:none}}
 .cardx.xs .edtag,.jm .edtag{position:absolute;top:1px;right:1px;margin:0;font-size:8px;padding:0 3px;z-index:2}
 .cardx.xs.ed-foil,.cardx.xs.ed-holo,.cardx.xs.ed-poly,.cardx.xs.ed-neg{overflow:visible}
+.rgrp[style*="#FF3DDC"]{border-left-width:8px;background:linear-gradient(90deg,rgba(255,61,220,.3),rgba(122,215,255,.2),rgba(255,210,63,.18))}
+.rgrp[style*="#FF3DDC"] b{background:linear-gradient(90deg,#FF3DDC,#7AD7FF,#FFD23F,#FF3DDC);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mythT 3s linear infinite}
+@keyframes mythT{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.rgrp[style*="#FF3DDC"] b{animation:none}}
 </style>
 
 <canvas id="bgc" aria-hidden="true"></canvas><div id="fallLayer" aria-hidden="true"></div>
@@ -4943,7 +4947,7 @@ html[data-calm="1"] .ed-poly{animation:none}
     return '<span class="gtile' + (ci === 12 ? ' r12' : (ci === 14 ? ' r14' : '')) + '" style="--cc:var(--c' + ci + ')">' + SPECIALS[id].g + '</span>';
   }
 
-  var RORDER = ['u', 't', 'l', 'e', 'g'];
+  var RORDER = ['u', 't', 'l', 'e', 'g', 'm'];
   function sortedIds(j){
     var base = j ? Object.keys(RELICS) : SPECIAL_KINDS;
     var price = function(id){ return (j ? RELICS[id] : SPECIALS[id]).price; };
