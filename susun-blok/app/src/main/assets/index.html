@@ -2191,7 +2191,19 @@ html[data-calm="1"] .ed-poly{animation:none}
     kaca: {n: 'Kaca', g: '◇', c: '#7AD7FF', d: 'mult ×1,8, tapi 20% pecah (kartu berkurang 1)'},
     hoki: {n: 'Beruntung', g: '♣', c: '#3DDBB0', d: '25% +20 mult, 10% +$8'}
   };
-  var MUT_IDS = Object.keys(MUTS), MUT_PRICE = 4;
+  var MUT_W = {bonus: 30, mult: 30, emas: 16, kaca: 10, hoki: 14};
+  /* mutasi muncul lewat peluang (seperti kartu Paket Standar di Balatro), tidak dibeli */
+  function rollMutId(){
+    var t = 0, k; for (k in MUT_W) t += MUT_W[k];
+    t *= Math.random();
+    for (k in MUT_W){ t -= MUT_W[k]; if (t <= 0) return k; }
+    return 'bonus';
+  }
+  function maybeMut(ix, chance){
+    if (!run || run.tut || !run.mut || Math.random() >= chance) return '';
+    var id = rollMutId(); run.mut[ix] = id;
+    return ' [' + MUTS[id].n + ']';
+  }
   /* harga tambah/buang tiap bentuk beda: makin besar dan makin sulit dipakai, makin mahal */
   var SHAPE_ADD = {1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 9: 9};
   function shapeAdd(q){ var n = BASES[q].c.length, p = SHAPE_ADD[n] || 5; return p; }
@@ -3788,12 +3800,12 @@ html[data-calm="1"] .ed-poly{animation:none}
         msg = got.join(' + '); break;
       case 'orbit': var lc = 1 + Math.floor(Math.random() * 3); run.levels[lc] += 2; msg = LEVEL_NAME[lc] + ' → Lv.' + run.levels[lc]; break;
       case 'gudang':
-        var n2 = 0, gd = 0;
+        var n2 = 0, gd = 0, mm = '';
         while (n2 < 2 && gd++ < 60 && poolTotal() < POOL_MAX){
           var ix = Math.floor(Math.random() * run.pool.length);
-          if (run.pool[ix] < 4){ run.pool[ix] += 1; n2++; }
+          if (run.pool[ix] < 4){ run.pool[ix] += 1; n2++; mm += maybeMut(ix, 0.6) ? ' ' + BASE_NAMES[ix] + ' bermutasi' : ''; }
         }
-        msg = '+' + n2 + ' bentuk'; break;
+        msg = '+' + n2 + ' bentuk' + (mm ? ' ·' + mm : ''); break;
       case 'langkah': run.nextMoves = (run.nextMoves || 0) + 4; msg = '+4 langkah'; break;
       case 'boss':
         var idx = (b.ante - 1) % run.bosses.length;
@@ -3869,7 +3881,7 @@ html[data-calm="1"] .ed-poly{animation:none}
       var got = 0, guard = 0;
       while (got < 2 && guard++ < 60 && poolTotal() < POOL_MAX){
         var ix = Math.floor(Math.random() * run.pool.length);
-        if (run.pool[ix] < 4){ run.pool[ix] += 1; got++; }
+        if (run.pool[ix] < 4){ run.pool[ix] += 1; got++; maybeMut(ix, 0.5); }
       }
     }
     run.skipOpts = null;
@@ -3931,7 +3943,13 @@ html[data-calm="1"] .ed-poly{animation:none}
       run.offers = shuffle(cheapT).slice(0, 3);
       run.money = Math.max(run.money, 6);
     }
+    var mnote = '';
+    if (!run.tut && Math.random() < 0.5){
+      var cp = []; run.pool.forEach(function(n, q){ if (n > 0) cp.push(q); });
+      if (cp.length){ var qq = cp[Math.floor(Math.random() * cp.length)]; maybeMut(qq, 1); mnote = 'KARTU BERMUTASI: ' + BASE_NAMES[qq] + ' → ' + MUTS[run.mut[qq]].n; }
+    }
     showShop();
+    if (mnote) setTimeout(function(){ sfx('relic', 3); banner(mnote.toUpperCase(), 2); }, 350);
   }
 
   function buildMini(item){
@@ -4347,10 +4365,9 @@ html[data-calm="1"] .ed-poly{animation:none}
       var canDel = cn > 0 && tot > POOL_MIN && run.money >= pd, canAdd = cn < 4 && tot < POOL_MAX && run.money >= pa;
       return {name: BASE_NAMES[s.i] + ' ×' + cn, r: 'u',
               desc: cn + ' salinan di gudang. Total ' + tot + ' kartu (min ' + POOL_MIN + ', maks ' + POOL_MAX + '). Buang untuk menipiskan, tambah agar lebih sering muncul.' +
-                (run.mut && run.mut[s.i] ? ' Mutasi: ' + MUTS[run.mut[s.i]].n + ' (' + MUTS[run.mut[s.i]].d + ').' : ' Tanpa mutasi.') + ' Mutasi acak menempel pada semua salinan bentuk ini.',
+                (run.mut && run.mut[s.i] ? ' Mutasi: ' + MUTS[run.mut[s.i]].n + ' (' + MUTS[run.mut[s.i]].d + ').' : ' Tanpa mutasi.') + ' Mutasi muncul lewat peluang (menambah kartu, paket Gudang, hadiah lewati, dan tiap toko baru) dan menempel pada semua salinan bentuk ini.',
               act: '<div class="row"><button class="btn red" type="button" data-act="poolDel"' + (canDel ? '' : ' disabled') + '>Buang $' + pd + '</button>' +
-                   '<button class="btn go" type="button" data-act="poolAdd"' + (canAdd ? '' : ' disabled') + '>Tambah $' + pa + '</button>' +
-                   '<button class="btn" type="button" data-act="poolMut"' + (cn > 0 && run.money >= MUT_PRICE ? '' : ' disabled') + '>Mutasi $' + MUT_PRICE + '</button></div>'};
+                   '<button class="btn go" type="button" data-act="poolAdd"' + (canAdd ? '' : ' disabled') + '>Tambah $' + pa + '</button></div>'};
     }
     if (s.k === 'd'){
       o = run.deck[s.i];
@@ -4696,17 +4713,6 @@ html[data-calm="1"] .ed-poly{animation:none}
       }
       return;
     }
-    if (act === 'poolMut'){
-      var sm = run.sel;
-      if (!sm || sm.k !== 's' || run.pool[sm.i] <= 0 || run.money < MUT_PRICE){ sfx('bad'); return; }
-      if (!run.mut) run.mut = {};
-      var opts2 = MUT_IDS.filter(function(m){ return m !== run.mut[sm.i]; });
-      var nm2 = opts2[Math.floor(Math.random() * opts2.length)];
-      run.money -= MUT_PRICE; run.mut[sm.i] = nm2;
-      sfx('relic', 3); banner('MUTASI ' + MUTS[nm2].n.toUpperCase() + ': ' + BASE_NAMES[sm.i], 2);
-      showShop();
-      return;
-    }
     if (act === 'poolAdd' || act === 'poolDel'){
       var sl2 = run.sel;
       if (!sl2 || sl2.k !== 's') return;
@@ -4715,6 +4721,8 @@ html[data-calm="1"] .ed-poly{animation:none}
         var pa2 = shapeAdd(sl2.i);
         if (cn2 >= 4 || tot2 >= POOL_MAX || run.money < pa2){ sfx('bad'); return; }
         run.money -= pa2; run.pool[sl2.i] += 1;
+        var mt2 = maybeMut(sl2.i, 0.3);
+        if (mt2){ sfx('relic', 3); banner('MUTASI' + mt2.toUpperCase() + ': ' + BASE_NAMES[sl2.i], 2); }
       } else {
         var pd2 = shapeDel(sl2.i);
         if (cn2 <= 0 || tot2 <= POOL_MIN || run.money < pd2){ sfx('bad'); return; }
@@ -5111,7 +5119,7 @@ html[data-calm="1"] .ed-poly{animation:none}
       'Sekitar 1 dari 5 blok biasa berwarna-warni, jadi kamu bisa menyusun garis pelangi dengan sengaja.']},
     {t: 'Gudang bentuk', d: [
       'Di roguelite, bentuk blok diambil dari tumpukan seperti deck kartu: 22 bentuk, masing-masing 1 salinan, dikocok ulang tiap ronde.',
-      'Di toko, buang sebuah bentuk seharga $2 atau tambah satu salinan seharga $4. Minimal 10 dan maksimal 40 kartu, dan maksimal 4 salinan per bentuk. Beli Mutasi ($4) untuk menempelkan efek acak pada satu bentuk: Bonus (+40 chip), Mult (+5 mult), Emas (+$2), Kaca (mult ×1,8 tapi bisa pecah), atau Beruntung (peluang +20 mult / +$8). Efeknya aktif tiap blok bentuk itu ikut menghancurkan garis, dan ditandai lencana di blok. Gudang yang tipis membuat bentuk favoritmu lebih sering muncul.']},
+      'Di toko, buang sebuah bentuk seharga $2 atau tambah satu salinan seharga $4. Minimal 10 dan maksimal 40 kartu, dan maksimal 4 salinan per bentuk. Mutasi muncul lewat peluang (saat menambah kartu, paket Gudang, hadiah lewati, dan kadang saat toko dibuka) dan menempel pada satu bentuk: Bonus (+40 chip), Mult (+5 mult), Emas (+$2), Kaca (mult ×1,8 tapi bisa pecah), atau Beruntung (peluang +20 mult / +$8). Efeknya aktif tiap blok bentuk itu ikut menghancurkan garis, dan ditandai lencana di blok. Gudang yang tipis membuat bentuk favoritmu lebih sering muncul.']},
     {t: 'Zona papan', d: [
       'Tiap ronde papan punya 5 zona: dua + (+30 chip), dua × (+2 mult), dan satu $ (+$1). Zona aktif kalau kotaknya ikut hancur dalam sebuah garis, berapa kali pun ia terisi dan dihancurkan.']},
     {t: 'Layar tanpa scroll', d: ['Papan otomatis menyesuaikan ukuran layar supaya game muat tanpa digulir. Di mode lanskap, papan ada di kiri dan skor, jimat, serta blok di kanan. Ketuk sebuah jimat di bar atas untuk membaca fungsinya.']},
