@@ -396,8 +396,11 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;text-shadow:0 3px 0
 .cardx[data-r="k"]{--rc:#FFA03C}
 .cardx[data-r="e"]{--rc:#FF5CC8}
 .cardx[data-r="g"]{--rc:#FFD23F;animation:lgd 2.4s ease-in-out infinite}
+.cardx[data-r="m"]{--rc:#FF3DDC;animation:myth 2.2s linear infinite;box-shadow:0 0 0 2px #FF3DDC,0 0 18px 3px rgba(255,61,220,.75)!important}
+@keyframes myth{0%{filter:hue-rotate(0) drop-shadow(0 0 8px rgba(255,61,220,.9))}100%{filter:hue-rotate(360deg) drop-shadow(0 0 8px rgba(255,61,220,.9))}}
+.jm.mythic{box-shadow:0 0 0 2px #FF3DDC,0 0 12px rgba(255,61,220,.8)}
 @keyframes lgd{0%,100%{filter:drop-shadow(0 0 3px rgba(255,210,63,.45))}50%{filter:drop-shadow(0 0 11px rgba(255,210,63,.95))}}
-@media (prefers-reduced-motion:reduce){.cardx[data-r="g"]{animation:none;filter:drop-shadow(0 0 6px rgba(255,210,63,.7))}}
+@media (prefers-reduced-motion:reduce){.cardx[data-r="m"]{animation:none}.cardx[data-r="g"]{animation:none;filter:drop-shadow(0 0 6px rgba(255,210,63,.7))}}
 .badge.cat-lgd{background:linear-gradient(135deg,#FFD23F,#FF7A2E);color:#2A1500;text-shadow:none}
 .face.cat-lgd{--f1:#FFE98A;--f2:#E58A12}
 .cardx:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -2601,6 +2604,12 @@ html[data-calm="1"] .ed-poly{animation:none}
   RELICS.tiara = R_('Tiara Silang', '×2 mult, baris + kolom', 15, 'Mult ×2 kalau kamu menghancurkan sedikitnya 1 baris dan 1 kolom sekaligus.', function(x){ if (x.rows > 0 && x.cols > 0){ x.mult *= 2; return true; } });
   RELICS.badut = R_('Badut Boss', '×0.5 tumbuh/Boss', 15, 'Tumbuh ×0,5 setiap kali kamu mengalahkan Blind Boss dan mengalikan mult sebesar itu. Tidak ada batas.', function(x){ var g = run.rs.badut || 0; if (x.n > 0 && g > 0){ x.mult *= 1 + 0.5 * g; return true; } });
   RELICS.gema = R_('Gema Kombo', 'semua jimat 2× saat kombo ≥4', 16, 'Selama kombomu 4 atau lebih, SEMUA jimat berlaku satu kali lagi. Jaga kombo tetap hidup.', function(){ return false; });
+
+  /* V49: 3 jimat Mythical, sangat jarang muncul */
+  RELICS.dewi = R_('Dewi Gema', 'jimat kiri+kanan 2×', 30, 'MYTHICAL. Jimat di sebelah kiri DAN kanannya berlaku satu kali lagi pada setiap penghancuran. Makin kuat kalau diapit jimat ×mult atau jimat yang tumbuh.', function(){ return false; });
+  RELICS.jam = R_('Jam Semesta', '+3 langkah, kombo isi langkah', 30, 'MYTHICAL. +3 langkah di setiap ronde. Setiap kelipatan 3 kombo beruntun (×3, ×6, ×9) mengembalikan 1 langkah, maksimal 3 kali per ronde.', function(){ return false; });
+  RELICS.kosmik = R_('Bintang Kosmik', '×0.02 per hancur + sinergi', 30, 'MYTHICAL. Mult dikali (1 + 0,02 untuk setiap penghancuran sepanjang run + 0,15 untuk setiap Sinergi rahasia yang aktif). Tidak ada batas.', function(x){ if (x.n > 0) run.rs.kos = (run.rs.kos || 0) + 1; var g = (run.rs.kos || 0) * 0.02 + 0.15 * activeCombos().length; if (x.n > 0 && g > 0){ x.mult *= 1 + g; return true; } });
+  var MYTH_RELICS = ['dewi', 'jam', 'kosmik'];
   var COMBOS = [
     {id: 's1', name: 'Pasangan Kerajaan', ids: ['raja', 'ratu']},
     {id: 's2', name: 'Arus Kombo', ids: ['sabuk', 'bus']},
@@ -2611,7 +2620,10 @@ html[data-calm="1"] .ed-poly{animation:none}
     {id: 's7', name: 'Pengulang Tumbuh', ids: ['kembaran', 'batuasah']},
     {id: 's8', name: 'Sapuan Pertama', ids: ['kuas', 'harib']},
     {id: 's9', name: 'Kembar Siam Sempurna', ids: ['dobel', 'pembersih']},
-    {id: 's10', name: 'Raksasa Tumbuh', ids: ['bola', 'holo']}
+    {id: 's10', name: 'Raksasa Tumbuh', ids: ['bola', 'holo']},
+    {id: 's11', name: 'Dewi Berkereta', ids: ['dewi', 'bus']},
+    {id: 's12', name: 'Waktu Bergema', ids: ['jam', 'gema']},
+    {id: 's13', name: 'Kosmos Abadi', ids: ['kosmik', 'siklus']}
   ];
   function activeCombos(){ return COMBOS.filter(function(c){ return c.ids.every(function(id){ return hasRelic(id); }); }); }
   function synFound(){ try { return JSON.parse(localStorage.getItem('susun-blok-syn') || '[]'); } catch (e) { return []; } }
@@ -2627,13 +2639,15 @@ html[data-calm="1"] .ed-poly{animation:none}
   function retrigFor(j){
     var L = run.relics, r = 0;
     if (j > 0 && L[j - 1] === 'kembaran') r++;
+    if (j > 0 && L[j - 1] === 'dewi') r++;
+    if (j < L.length - 1 && L[j + 1] === 'dewi') r++;
     if (j === 0 && L[0] !== undefined && L.indexOf('kuas') >= 0) r += 2 * L.filter(function(q){ return q === 'kuas'; }).length;
     if (j === L.length - 1 && L.indexOf('ujung') >= 0) r += L.filter(function(q){ return q === 'ujung'; }).length;
     if (streak >= 4 && L.indexOf('gema') >= 0) r += L.filter(function(q){ return q === 'gema'; }).length;
     return Math.min(r, 6);
   }
   var LEGEND_RELICS = ['penakluk', 'raja', 'ratu', 'perkeo', 'jampasir', 'balok', 'siklus', 'tiara', 'badut', 'gema'];
-  var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0; });
+  var RELIC_IDS = Object.keys(RELICS).filter(function(id){ return LEGEND_RELICS.indexOf(id) < 0 && MYTH_RELICS.indexOf(id) < 0; });
 
   var SPECIALS = {
     bonus:{name:'Blok Bonus', g:'+', short:'+30 chip', price:3, desc:'+30 chip saat dihancurkan.'},
@@ -2789,6 +2803,7 @@ html[data-calm="1"] .ed-poly{animation:none}
     if (kind === 2 && boss === 'wide' && !hasRelic('penakluk')) moves += 2;
     if (kind === 2 && hasRelic('jaket')) moves += 3;
     if (vch('langkah')) moves += 1;
+    moves += 3 * effCount('jam');
     if (kind === 0 && hasRelic('kompas')) moves += 2;
     if (run.tut){ target = r === 0 ? 120 : 200; moves = r === 0 ? 10 : 14; }
     return {ante: ante, kind: kind, name: ['Blind Kecil', 'Blind Besar', 'Blind Boss'][kind],
@@ -2817,6 +2832,7 @@ html[data-calm="1"] .ed-poly{animation:none}
       case 'jurulatih': var jl = levelSum() * 3; v = {n: jl, t: '+' + jl + ' mult', k: 'mult', cap: 18}; break;
       case 'lemari': var lm = run.deck.length * 20; v = {n: lm, t: '+' + lm + ' chip', k: 'chip', cap: 160}; break;
       case 'salju': v = {n: rs.salju || 0, t: '+' + (rs.salju || 0) + ' mult', k: 'mult', cap: 12}; break;
+      case 'kosmik': v = {n: (rs.kos || 0) * 0.02, t: '×' + (1 + (rs.kos || 0) * 0.02 + 0.15 * activeCombos().length).toFixed(2) + ' mult', k: 'xmult', cap: 6}; break;
       case 'bola': v = {n: (rs.bola || 0) * 0.25, t: '×' + (1 + 0.25 * (rs.bola || 0)).toFixed(2) + ' mult', k: 'xmult', cap: 5}; break;
       case 'badut': v = {n: (rs.badut || 0) * 0.5, t: '×' + (1 + 0.5 * (rs.badut || 0)).toFixed(2) + ' mult', k: 'xmult', cap: 6}; break;
       case 'siklus': v = {n: Math.floor((rs.sik || 0) / 8) * 0.5, t: '×' + (1 + 0.5 * Math.floor((rs.sik || 0) / 8)).toFixed(2) + ' mult', k: 'xmult', cap: 6}; break;
@@ -3099,6 +3115,7 @@ html[data-calm="1"] .ed-poly{animation:none}
     score = 0; streak = 0; busy = false; over = false;
     run.spile = [];
     run.zones = makeZones();
+    run.jamRefund = 0;
     if (run.boss === 'nozone') run.zones = null;
     run.swaps = 1;
     var pk = 2 * effCount('perkeo'), pkNames = [];
@@ -3132,6 +3149,7 @@ html[data-calm="1"] .ed-poly{animation:none}
     run.placed += 1;
     run.movesLeft -= 1;
     streak = n > 0 ? streak + 1 : 0;
+    if (n > 0 && streak > 0 && streak % 3 === 0 && effCount('jam') > 0 && (run.jamRefund || 0) < 3 * effCount('jam')){ run.jamRefund = (run.jamRefund || 0) + 1; run.movesLeft += 1; showToast(['Jam Semesta: +1 langkah']); }
     if (streak >= 3 && n > 0 && run.boss !== 'nocombo') banner('KOMBO ×' + streak + (streak >= 8 ? '!!' : (streak >= 5 ? '!' : '')), streak >= 8 ? 3 : (streak >= 5 ? 2 : 1));
     if (streak >= 4 && n > 0) coraSay('Kombo ×' + streak + '! Mantap!', 'happy');
     if (n > 0) run.clears += 1;
@@ -3802,7 +3820,8 @@ html[data-calm="1"] .ed-poly{animation:none}
     var offs = pickRelicIds(pool, 3, false);
     var lg = LEGEND_RELICS.slice();
     if (lg.length && Math.random() < 0.05) offs[Math.floor(Math.random() * offs.length)] = lg[Math.floor(Math.random() * lg.length)];
-    run.offerEds = offs.map(function(){ return rollEd(); });
+    offs.forEach(function(q, k){ if (!run.tut && Math.random() < 0.0035) offs[k] = MYTH_RELICS[Math.floor(Math.random() * MYTH_RELICS.length)]; });
+    run.offerEds = offs.map(function(id){ return MYTH_RELICS.indexOf(id) >= 0 ? null : rollEd(); });
     return offs;
   }
 
@@ -3863,9 +3882,10 @@ html[data-calm="1"] .ed-poly{animation:none}
     p: {name: 'Kartu level', c: '#B07CFF'},
     k: {name: 'Paket', c: '#FFA03C'},
     e: {name: 'Epik', c: '#FF5CC8'},
+    m: {name: 'Mythical', c: '#FF3DDC'},
     g: {name: 'Legendaris', c: '#FFD23F'}
   };
-  function rarityOf(price){ return price >= 12 ? 'g' : (price >= 10 ? 'e' : (price <= 4 ? 'u' : (price <= 6 ? 't' : 'l'))); }
+  function rarityOf(price){ return price >= 30 ? 'm' : price >= 12 ? 'g' : (price >= 10 ? 'e' : (price <= 4 ? 'u' : (price <= 6 ? 't' : 'l'))); }
 
   var RELIC_ART = {
     pemecah: {t: '+30 CHIP', cat: 'chip',
@@ -4152,6 +4172,10 @@ html[data-calm="1"] .ed-poly{animation:none}
     ['badut','grow','star','#FF5AA5','#FFD23F','×0.5 / BOSS'], ['gema','mult','ring','#FFD23F','#3DDBB0','SEMUA 2×']
   ].forEach(function(r){ RELIC_ART[r[0]] = {t: r[5], cat: r[1], svg: ICO[r[2]](r[3], r[4])}; });
 
+  RELIC_ART.dewi = {t: 'GEMA 2×', cat: 'mult', svg: '<path d="M8 22Q22 10 27 32Q22 46 8 42Z" ~ fill="#FFF3D6"/><path d="M56 22Q42 10 37 32Q42 46 56 42Z" ~ fill="#FFF3D6"/><path d="M32 8L41 32L32 56L23 32Z" ~ fill="#FF3DDC"/><circle cx="32" cy="32" r="5" ^ fill="#FFD23F"/>'};
+  RELIC_ART.jam = {t: '+3 LGK', cat: 'move', svg: '<circle cx="32" cy="33" r="23" ~ fill="#7AD7FF"/><circle cx="32" cy="33" r="16" ^ fill="#FFF3D6"/><path d="M32 33V21M32 33L41 38" ~ fill="none"/><path d="M26 6H38M32 6V10" ~ fill="none"/><circle cx="32" cy="33" r="3" fill="#FF3DDC"/>'};
+  RELIC_ART.kosmik = {t: '×0.02', cat: 'mult', svg: '<ellipse cx="32" cy="34" rx="26" ry="9" transform="rotate(-22 32 34)" ~ fill="none"/><path d="M32 8L38 26L57 27L42 38L47 56L32 45L17 56L22 38L7 27L26 26Z" ~ fill="#FFD23F"/><circle cx="32" cy="32" r="6" ^ fill="#FF3DDC"/>'};
+
   function relicSvg(id){
     var A = RELIC_ART[id];
     if (!A) return '';
@@ -4253,6 +4277,8 @@ html[data-calm="1"] .ed-poly{animation:none}
 
   function showShop(){
     setTimeout(checkSyn, 150);
+    run.mythAnn = run.mythAnn || {};
+    run.offers.forEach(function(id){ if (id && MYTH_RELICS.indexOf(id) >= 0 && !run.mythAnn[id + run.round]){ run.mythAnn[id + run.round] = 1; setTimeout(function(){ banner('JIMAT MYTHICAL!', 3); sfx('perfect'); confetti(60); }, 350); } });
     var L = run.last, sel = run.sel;
     function isSel(k, i){ return !!(sel && sel.k === k && sel.i === i); }
     var sold = '<div class="cardx sold"><span>Terjual</span></div>';
@@ -4493,6 +4519,7 @@ html[data-calm="1"] .ed-poly{animation:none}
     run.relics.push(id);
     run.eds.push(bed);
     if (bed){ sfx('perfect'); confetti(24); stat.edbuy = (stat.edbuy || 0) + 1; saveStat(); }
+    if (MYTH_RELICS.indexOf(id) >= 0){ stat.myth = (stat.myth || 0) + 1; saveStat(); }
     markSeen('r', id);
     run.offers[i] = null;
     sfx('buy');
@@ -4771,8 +4798,9 @@ html[data-calm="1"] .ed-poly{animation:none}
     {id: 'n_run100', name: 'Setia', desc: 'Mainkan 100 run.', cur: function(){ return stat.runs; }, goal: 100},
     {id: 'n_slot7', name: 'Rak Penuh', desc: 'Punya 7 jimat sekaligus dalam satu run.', cur: function(){ return stat.maxRelics; }, goal: 7},
     {id: 'n_syn3', name: 'Pencari Sinergi', desc: 'Temukan 3 sinergi jimat rahasia.', cur: function(){ return synFound().length; }, goal: 3},
-    {id: 'n_syn10', name: 'Ahli Sinergi', desc: 'Temukan semua 10 sinergi jimat rahasia.', cur: function(){ return synFound().length; }, goal: 10},
+    {id: 'n_syn10', name: 'Ahli Sinergi', desc: 'Temukan semua 13 sinergi jimat rahasia.', cur: function(){ return synFound().length; }, goal: 13},
     {id: 'n_ed', name: 'Berkilau', desc: 'Beli jimat berEdisi (Foil, Holo, Polychrome, atau Negatif).', cur: function(){ return stat.edbuy || 0; }, goal: 1},
+    {id: 'n_myth', name: 'Keajaiban', desc: 'Miliki satu jimat Mythical dalam satu run.', cur: function(){ return stat.myth || 0; }, goal: 1},
     {id: 'a1', name: 'Percikan Api', desc: 'Menangkan run di Level Api 1 atau lebih.', cur: function(){ return stat.asc; }, goal: 1},
     {id: 'a3', name: 'Membara', desc: 'Menangkan run di Level Api 3 atau lebih.', cur: function(){ return stat.asc; }, goal: 3},
     {id: 'a5', name: 'Inferno', desc: 'Menangkan run di Level Api 5.', cur: function(){ return stat.asc; }, goal: 5},
